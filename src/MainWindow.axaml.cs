@@ -1,6 +1,6 @@
 using Avalonia.Controls;
 
-namespace TowerDefense;
+namespace TowerDefence;
 
 public partial class MainWindow : Window
 {

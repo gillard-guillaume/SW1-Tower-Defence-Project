@@ -1,7 +1,7 @@
 ﻿using Avalonia;
 using System;
 
-namespace TowerDefense;
+namespace TowerDefence;
 
 class Program
 {
