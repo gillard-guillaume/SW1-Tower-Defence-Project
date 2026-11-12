@@ -1,0 +1,14 @@
+@startuml
+
+enum EnemyType{
+    Aerial, Ground
+}
+
+class Enemy{
+    - Guid _guid;
+    - string _name
+    - 
+
+}
+
+@enduml
