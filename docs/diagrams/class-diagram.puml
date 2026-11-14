@@ -1,14 +1,42 @@
 @startuml
 
+interface IGameEntity{
+    - Guid _guid
+    - string _name
+    - int _lvl
+
+}
+
+
 enum EnemyType{
     Aerial, Ground
 }
 
-class Enemy{
-    - Guid _guid;
-    - string _name
-    - 
-
+enum TargetType{
+    Aerial, Ground, Both, Changeable
 }
+
+class Enemy{
+    - Guid _guid
+    - string _name
+    - EnemyType _type
+    - int _maxHealth
+    - int _health
+    - int _damage
+    - int _speed
+    - int _bounty
+}
+
+class Tower{
+    - Guid _guid
+    - string _name
+    - TargetType _type
+    - int _damage
+    - int _areaDamage
+    - int _shotFreq
+    - int _upgradePrice
+    - int _refund
+}
+
 
 @enduml
