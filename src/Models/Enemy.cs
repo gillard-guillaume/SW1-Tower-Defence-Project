@@ -1,21 +1,53 @@
-
 using System;
 
-enum EnemyType {Ground, Aerial}
+public enum EnemyType {Ground, Aerial}
 
-class Enemy
+class Enemy : IGameEntity
 {
-    private string _name;
-    private Guid _guid;
-    private EnemyType _type;
-    private int _max_health;
-    private int _health;
-    private int _damage;
-    private int _speed;
-    private int _bounty;
+    public Guid Id {get;}
+    public string Name {get;}
+    public int Level {get; private set;}
+    public EnemyType Type{get;}
+    public int MaxHealth {get;}
+    public int Health {get; private set;}
+    public int Damage {get; private set;}
+    public int Speed {get; private set;}
+    public int Bounty{get;}
 
-    public Enemy()
+    public Enemy(string name, int level, EnemyType type)
     {
-        
+        if (string.IsNullOrWhiteSpace(name))
+            throw new ArgumentException("Name cannot be empty.", nameof(name));
+        if (level <= 0)
+            throw new ArgumentOutOfRangeException(nameof(level));
+        if (!Enum.IsDefined(type))
+            throw new ArgumentOutOfRangeException(nameof(type));
+            
+        Id = Guid.NewGuid();
+        Name = name;
+        Level = level;
+        Type = type;
+        Health = HealthLevel(level);
+        MaxHealth = Health;
+        Damage = DamageLevel(level);
+        Speed = SpeedLevel(level);
+        Bounty = BountyLevel(level);    
+    }
+
+    private int HealthLevel(int level)
+    {
+        return level;
+    }
+    private int DamageLevel(int level)
+    {
+        return level;
+    }
+    private int SpeedLevel(int level)
+    {
+        return level;
+    }
+    private int BountyLevel(int level)
+    {
+        return level;
     }
 }
