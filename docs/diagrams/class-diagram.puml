@@ -1,10 +1,9 @@
 @startuml
 
-interface IGameEntity{
-    - Guid _guid
-    - string _name
-    - int _lvl
-
+interface IGameEntity {
+    + Guid Id
+    + string Name
+    + int Level
 }
 
 

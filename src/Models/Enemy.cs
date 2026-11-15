@@ -7,7 +7,6 @@ class Enemy
 {
     private string _name;
     private Guid _guid;
-    private string _icon;
     private EnemyType _type;
     private int _max_health;
     private int _health;
