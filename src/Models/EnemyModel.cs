@@ -2,7 +2,7 @@ using System;
 
 public enum EnemyType {Ground, Aerial}
 
-class Enemy : IGameEntity
+class EnemyModel: IGameEntityModel
 {
     public Guid Id {get;}
     public string Name {get;}
@@ -14,7 +14,7 @@ class Enemy : IGameEntity
     public int Speed {get; private set;}
     public int Bounty{get;}
 
-    public Enemy(string name, int level, EnemyType type)
+    public EnemyModel(string name, int level, EnemyType type)
     {
         if (string.IsNullOrWhiteSpace(name))
             throw new ArgumentException("Name cannot be empty.", nameof(name));

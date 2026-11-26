@@ -2,7 +2,7 @@ using System;
 
 public enum TargetType {Ground, Aerial, Both, Changeable}
 
-class Tower : IGameEntity
+class TowerModel : IGameEntityModel
 {
     public Guid Id {get;}
     public string Name {get;}
@@ -13,7 +13,7 @@ class Tower : IGameEntity
     public int Damage {get; private set;}
     public int Refund{get;}
 
-    public Tower(string name, int level, TargetType type)
+    public TowerModel(string name, int level, TargetType type)
     {
         if (string.IsNullOrWhiteSpace(name))
             throw new ArgumentException("Name cannot be empty.", nameof(name));

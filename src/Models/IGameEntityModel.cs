@@ -1,6 +1,6 @@
 using System;
 
-public interface IGameEntity
+public interface IGameEntityModel
 {
     public Guid Id {get;}
     public string Name {get;}

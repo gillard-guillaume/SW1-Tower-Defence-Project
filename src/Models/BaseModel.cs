@@ -1,7 +1,7 @@
 using System;
 
 
-class Base : IGameEntity
+class BaseModel : IGameEntityModel
 {
     public Guid Id {get;}
     public string Name {get;}
@@ -10,7 +10,7 @@ class Base : IGameEntity
     public int Health {get; private set;}
     public int Damage {get; private set;}
 
-    public Base(string name, int level)
+    public BaseModel(string name, int level)
     {
         if (string.IsNullOrWhiteSpace(name))
             throw new ArgumentException("Name cannot be empty.", nameof(name));
