@@ -12,6 +12,7 @@ public class EnemyModel: IGameEntityModel
     public EnemyType Type{get;}
     public int MaxHealth {get;}
     public int Health {get; private set;}
+    public bool IsDead => Health <= 0;
     public int Damage {get; private set;}
     public int Speed {get; private set;}
     public int Bounty{get;}
@@ -51,5 +52,11 @@ public class EnemyModel: IGameEntityModel
     private int BountyLevel(int level)
     {
         return level;
+    }
+
+    public void TakeDamage(int damage)
+    {
+        if (damage <= 0) throw new ArgumentOutOfRangeException(nameof(damage), "Damage must be strictly positive");
+        Health = Math.Max(0, Health - damage);
     }
 }
