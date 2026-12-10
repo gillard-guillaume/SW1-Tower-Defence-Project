@@ -7,8 +7,8 @@ public class BaseModel : IGameEntityModel
     public Guid Id {get;}
     public string Name {get;}
     public int Level {get; private set;}
-    public int MaxHealth {get;}
     public int Health {get; private set;}
+    public int MaxHealth {get;}
     public int Damage {get; private set;}
 
     public BaseModel(string name, int level)

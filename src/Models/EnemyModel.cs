@@ -10,8 +10,8 @@ public class EnemyModel: IGameEntityModel
     public string Name {get;}
     public int Level {get; private set;}
     public EnemyType Type{get;}
-    public int MaxHealth {get;}
     public int Health {get; private set;}
+    public int MaxHealth {get;}
     public bool IsDead => Health <= 0;
     public int Damage {get; private set;}
     public int Speed {get; private set;}
