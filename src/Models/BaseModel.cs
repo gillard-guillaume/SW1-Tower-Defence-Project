@@ -1,5 +1,6 @@
 using System;
 
+namespace TowerDefence.Models;
 
 class BaseModel : IGameEntityModel
 {

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 
+namespace TowerDefence.Models;
 
 class GameModel
 {

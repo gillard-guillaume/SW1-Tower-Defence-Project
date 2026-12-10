@@ -1,5 +1,7 @@
 using System;
 
+namespace TowerDefence.Models;
+
 public enum TargetType {Ground, Aerial, Both, Changeable}
 
 class TowerModel : IGameEntityModel
