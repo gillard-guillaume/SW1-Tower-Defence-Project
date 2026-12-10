@@ -2,7 +2,7 @@ using System;
 
 namespace TowerDefence.Models;
 
-class BaseModel : IGameEntityModel
+public class BaseModel : IGameEntityModel
 {
     public Guid Id {get;}
     public string Name {get;}

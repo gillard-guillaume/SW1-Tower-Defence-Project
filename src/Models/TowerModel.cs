@@ -4,7 +4,7 @@ namespace TowerDefence.Models;
 
 public enum TargetType {Ground, Aerial, Both, Changeable}
 
-class TowerModel : IGameEntityModel
+public class TowerModel : IGameEntityModel
 {
     public Guid Id {get;}
     public string Name {get;}

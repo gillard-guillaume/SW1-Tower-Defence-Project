@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace TowerDefence.Models;
 
-class GameModel
+public class GameModel
 {
     public PlayerModel Player {get; set;}
     public BaseModel Base{get; set;}
