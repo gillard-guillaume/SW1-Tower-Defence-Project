@@ -4,14 +4,17 @@ using System.Collections.Generic;
 
 class PlayerModel
 {
-    public string UserName {get; set;}
-    public int Gold;
-    public int BaseLevel;
-    public int BestScore;
-    public Dictionary<string, int> TowerLevelDic {get; set;} = new();
+    public string UserName {get; private set;}
+    public int Gold { get; private set; }
+    public int BaseLevel { get; private set; }
+    public int BestScore { get; private set; }
+    public Dictionary<string, int> TowerLevelDic {get;} = new();
 
-    public PlayerModel()
+    public PlayerModel(string userName)
     {
-        
+        if (string.IsNullOrWhiteSpace(userName))
+            throw new ArgumentException("Username cannot be empty");
+
+        UserName = userName;
     }
 }
