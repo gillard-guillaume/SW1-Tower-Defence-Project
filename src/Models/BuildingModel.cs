@@ -1,0 +1,59 @@
+using System;
+
+namespace TowerDefence.Models;
+
+public enum TargetType
+{
+    Ground,
+    Aerial,
+    Both,
+    Changeable,
+}
+
+public enum TargetStrategy
+{
+    First,
+    Last,
+    Weakest,
+    Strongest,
+    MostDamaging,
+}
+
+public enum AttackType
+{
+    SingleTarget,
+    Area,
+}
+
+public abstract class BuildingModel : GameEntityModel
+{
+    public TargetType TargetType { get; protected set; }
+    public TargetStrategy TargetStrategy { get; protected set; }
+    public AttackType AttackType { get; protected set; }
+
+    protected BuildingModel(
+        string name,
+        int maxLevel,
+        int level,
+        int maxHealth,
+        int maxDamage,
+        TargetType targetType,
+        TargetStrategy targetStrategy,
+        AttackType attackType
+    )
+        : base(name, maxLevel, level, maxHealth, maxDamage)
+    {
+        TargetType = Enum.IsDefined(targetType)
+            ? targetType
+            : throw new ArgumentOutOfRangeException("Invalid TargetType :", nameof(targetType));
+        TargetStrategy = Enum.IsDefined(targetStrategy)
+            ? targetStrategy
+            : throw new ArgumentOutOfRangeException(
+                "Invalid TargetStrategy :",
+                nameof(targetStrategy)
+            );
+        AttackType = Enum.IsDefined(attackType)
+            ? attackType
+            : throw new ArgumentOutOfRangeException("Invalid AttackType :", nameof(attackType));
+    }
+}
