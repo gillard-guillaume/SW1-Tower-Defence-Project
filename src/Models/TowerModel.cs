@@ -2,54 +2,34 @@ using System;
 
 namespace TowerDefence.Models;
 
-public enum TargetType {Ground, Aerial, Both, Changeable}
-
-public class TowerModel : IGameEntityModel
+public class TowerModel : BuildingModel
 {
-    public Guid Id {get;}
-    public string Name {get;}
-    public int Level {get; private set;}
-    public int MaxLevel {get;}
-    public TargetType Type{get;}
-    public int Health {get; private set;}
-    public int MaxHealth {get;}
-    public int Damage {get; private set;}
-    public int Refund{get;}
+    public int Refund => CalculateRefund(Level);
 
-    public TowerModel(string name, int level, TargetType type)
-    {
-        if (string.IsNullOrWhiteSpace(name))
-            throw new ArgumentException("Name cannot be empty.", nameof(name));
-        if (level <= 0)
-            throw new ArgumentOutOfRangeException(nameof(level));
-        if (!Enum.IsDefined(type))
-            throw new ArgumentOutOfRangeException(nameof(type));
-            
-        Id = Guid.NewGuid();
-        Name = name;
-        Level = level;
-        Type = type;
-        Health = HealthLevel(level);
-        MaxHealth = Health;
-        Damage = DamageLevel(level);
-        Refund = RefundLevel(level);    
-    }
+    public TowerModel(
+        string name,
+        int maxLevel,
+        int level,
+        int maxHealth,
+        int maxDamage,
+        TargetType targetType,
+        TargetStrategy targetStrategy,
+        AttackType attackType
+    )
+        : base(
+            name,
+            maxLevel,
+            level,
+            maxHealth,
+            maxDamage,
+            targetType,
+            false,
+            targetStrategy,
+            attackType
+        ) { }
 
-    private int HealthLevel(int level)
+    private int CalculateRefund(int level)
     {
         return level;
-    }
-    private int DamageLevel(int level)
-    {
-        return level;
-    }
-    private int RefundLevel(int level)
-    {
-        return level;
-    }
-    private void Upgrade()
-    {
-        if (Level >= MaxLevel) throw new ArgumentOutOfRangeException(nameof(Level), "Level cannot exceed MaxLevel");
-        Level++;
     }
 }
