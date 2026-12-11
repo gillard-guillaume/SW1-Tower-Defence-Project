@@ -7,7 +7,6 @@ public enum TargetType
     Ground,
     Aerial,
     Both,
-    Changeable,
 }
 
 public enum TargetStrategy
@@ -28,6 +27,7 @@ public enum AttackType
 public abstract class BuildingModel : GameEntityModel
 {
     public TargetType TargetType { get; protected set; }
+    public bool CanChangeTargetType { get; init; }
     public TargetStrategy TargetStrategy { get; protected set; }
     public AttackType AttackType { get; protected set; }
 
@@ -38,6 +38,7 @@ public abstract class BuildingModel : GameEntityModel
         int maxHealth,
         int maxDamage,
         TargetType targetType,
+        bool canChangeTargetType,
         TargetStrategy targetStrategy,
         AttackType attackType
     )
@@ -46,6 +47,8 @@ public abstract class BuildingModel : GameEntityModel
         TargetType = Enum.IsDefined(targetType)
             ? targetType
             : throw new ArgumentOutOfRangeException("Invalid TargetType :", nameof(targetType));
+
+        CanChangeTargetType = canChangeTargetType;
         TargetStrategy = Enum.IsDefined(targetStrategy)
             ? targetStrategy
             : throw new ArgumentOutOfRangeException(
