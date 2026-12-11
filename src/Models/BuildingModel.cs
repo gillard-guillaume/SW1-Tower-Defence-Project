@@ -30,6 +30,7 @@ public abstract class BuildingModel : GameEntityModel
     public bool CanChangeTargetType { get; init; }
     public TargetStrategy TargetStrategy { get; protected set; }
     public AttackType AttackType { get; protected set; }
+    public int UpgradeCost => CalculateUpgradeCost();
 
     protected BuildingModel(
         string name,
@@ -58,5 +59,18 @@ public abstract class BuildingModel : GameEntityModel
         AttackType = Enum.IsDefined(attackType)
             ? attackType
             : throw new ArgumentOutOfRangeException("Invalid AttackType :", nameof(attackType));
+    }
+
+    private int CalculateUpgradeCost()
+    {
+        return 100 * Level;
+    }
+
+    public void Upgrade()
+    {
+        if (Level >= MaxLevel)
+            throw new InvalidOperationException("Building level is already maxed out");
+
+        Level++;
     }
 }
