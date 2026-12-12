@@ -10,14 +10,10 @@ public enum TileType
 
 public class TileModel
 {
-    public int Row { get; }
-    public int Column { get; }
     public TileType Type { get; }
 
-    public TileModel(int row, int column, TileType type)
+    public TileModel(TileType type)
     {
-        Row = row;
-        Column = column;
         Type = type;
     }
 }
