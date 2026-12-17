@@ -1,0 +1,9 @@
+@startuml dependencies
+left to right direction
+
+[Desktop] --> [Views]
+[Desktop] --> [ViewModels]
+[Desktop] --> [Models]
+[Views] --> [ViewModels]
+[ViewModels] --> [Models]
+@enduml
