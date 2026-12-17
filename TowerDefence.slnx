@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/TowerDefence.Desktop/TowerDefence.Desktop.csproj" />
+    <Project Path="src/TowerDefence.Models/TowerDefence.Models.csproj" />
+    <Project Path="src/TowerDefence.ViewModels/TowerDefence.ViewModels.csproj" />
+    <Project Path="src/TowerDefence.Views/TowerDefence.Views.csproj" />
+  </Folder>
+</Solution>
