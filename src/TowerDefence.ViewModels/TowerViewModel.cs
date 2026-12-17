@@ -1,4 +1,3 @@
-using Avalonia;
 using TowerDefence.Models;
 
 namespace TowerDefence.ViewModels;
@@ -7,8 +6,7 @@ public class TowerViewModel : GameEntityViewModel
 {
     public TowerModel TowerModel { get; }
 
-    public TowerViewModel(TowerModel towerModel, Point location)
-        : base(location)
+    public TowerViewModel(TowerModel towerModel)
     {
         TowerModel = towerModel;
     }
