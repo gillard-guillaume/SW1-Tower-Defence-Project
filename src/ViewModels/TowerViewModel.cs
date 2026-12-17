@@ -3,15 +3,15 @@ using TowerDefence.Models;
 
 namespace TowerDefence.ViewModels;
 
-public partial class TowerViewModel : GameEntityViewModel {
+public class TowerViewModel : GameEntityViewModel
+{
+    public TowerModel TowerModel { get; }
 
-    public TowerModel TowerModel {get;}
-
-    public TowerViewModel(TowerModel towerModel, Point location) : base(location)
+    public TowerViewModel(TowerModel towerModel, Point location)
+        : base(location)
     {
         TowerModel = towerModel;
     }
 
-    public void Tick() {
-    }
+    public void Tick() { }
 }
