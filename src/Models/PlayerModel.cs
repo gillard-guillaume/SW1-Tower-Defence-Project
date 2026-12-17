@@ -17,4 +17,13 @@ public class PlayerModel
             ? userName
             : throw new ArgumentException("UserName cannot be empty :", nameof(userName));
     }
+
+    public bool SpendGold(int amount)
+    {
+        if (amount <= 0 || Gold < amount)
+            return false;
+
+        Gold -= amount;
+        return true;
+    }
 }
