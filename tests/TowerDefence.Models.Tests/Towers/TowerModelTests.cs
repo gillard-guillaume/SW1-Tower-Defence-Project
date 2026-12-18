@@ -122,4 +122,23 @@ public class TowerModelTests
         // Assert: health unchanged
         Assert.Equal(10, flyer.Health);
     }
+
+    [Fact]
+    public void Update_DeadEnemyInRange_ShootsLivingOne()
+    {
+        // Arrange: weakest targeting would pick the dead enemy (0 health) if it were not filtered out
+        var tower = SampleTowers.AtOrigin(
+            targeting: new WeakestTargeting(),
+            effect: new DamageEffect(damage: 4)
+        );
+        var dead = SampleEnemies.At(x: 1, maxHealth: 5);
+        dead.TakeDamage(5);
+        var alive = SampleEnemies.At(x: 2, maxHealth: 10);
+
+        // Act
+        tower.Update(deltaTime: 0.1, enemies: [dead, alive]);
+
+        // Assert: the living enemy was hit (10 - 4 = 6)
+        Assert.Equal(6, alive.Health);
+    }
 }

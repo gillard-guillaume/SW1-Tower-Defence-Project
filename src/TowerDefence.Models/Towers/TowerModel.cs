@@ -43,8 +43,9 @@ public class TowerModel
         if (_timeSinceLastShot < _reloadTime)
             return;
 
-        // Enemies the tower can reach: in range, and not flying unless it can target flyers
+        // Enemies the tower can reach: alive, in range, and not flying unless it can target flyers
         List<EnemyModel> inRange = enemies
+            .Where(enemy => !enemy.IsDead)
             .Where(enemy => Position.DistanceTo(enemy.Position) <= _range)
             .Where(enemy => _canTargetFlying || !enemy.IsFlying)
             .ToList();
