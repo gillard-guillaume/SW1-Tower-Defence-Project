@@ -1,6 +1,7 @@
 using System;
+using TowerDefence.Models;
 
-namespace TowerDefence.Models;
+namespace TowerDefence.Models.Enemies;
 
 public enum EnemyType
 {

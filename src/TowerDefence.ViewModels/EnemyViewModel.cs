@@ -1,4 +1,5 @@
 using TowerDefence.Models;
+using TowerDefence.Models.Enemies;
 
 namespace TowerDefence.ViewModels;
 
