@@ -1,4 +1,5 @@
 using TowerDefence.Models.Enemies;
+using TowerDefence.Models.Map;
 
 namespace TowerDefence.Models.Tests.Enemies;
 
@@ -6,16 +7,16 @@ namespace TowerDefence.Models.Tests.Enemies;
 //   Method           = the method under test (TakeDamage)
 //   Scenario         = the situation being tested (HealthReachesZero)
 //   ExpectedBehavior = the expected result (IsDead)
-// A failing test's name alone tells what is broken.
+// A failing test's name alone tells what is broken
 public class EnemyModelTests
 {
-    // [Fact] marks this method as a test: xUnit finds and runs it.
-    // A Fact takes no parameters and must always pass.
+    // [Fact] marks this method as a test: xUnit finds and runs it
+    // A Fact takes no parameters and must always pass
     [Fact]
     public void TakeDamage_PositiveAmount_ReducesHealth()
     {
         // Arrange: prepare what the test needs, here an enemy with 10 health
-        var enemy = new EnemyModel(maxHealth: 10);
+        var enemy = CreateEnemyWithHealth(10);
 
         // Act: do the one action under test
         enemy.TakeDamage(3);
@@ -28,7 +29,7 @@ public class EnemyModelTests
     public void TakeDamage_AmountGreaterThanHealth_HealthStopsAtZero()
     {
         // Arrange
-        var enemy = new EnemyModel(maxHealth: 2);
+        var enemy = CreateEnemyWithHealth(2);
 
         // Act
         enemy.TakeDamage(5);
@@ -41,7 +42,7 @@ public class EnemyModelTests
     public void TakeDamage_HealthReachesZero_IsDead()
     {
         // Arrange
-        var enemy = new EnemyModel(maxHealth: 3);
+        var enemy = CreateEnemyWithHealth(3);
 
         // Act
         enemy.TakeDamage(3);
@@ -54,9 +55,26 @@ public class EnemyModelTests
     public void TakeDamage_NegativeAmount_ThrowsArgumentOutOfRangeException()
     {
         // Arrange
-        var enemy = new EnemyModel(maxHealth: 10);
+        var enemy = CreateEnemyWithHealth(10);
 
         // Act + Assert
         Assert.Throws<ArgumentOutOfRangeException>(() => enemy.TakeDamage(-5));
     }
+
+    [Fact]
+    public void Move_StraightRoute_AdvancesBySpeedTimesTime()
+    {
+        // Arrange: speed 1 tile per second, straight route from (0, 0) to (5, 0)
+        var enemy = new EnemyModel(maxHealth: 10, speed: 1, route: [new(0, 0), new(5, 0)]);
+
+        // Act: 2 seconds pass
+        enemy.Move(deltaTime: 2);
+
+        // Assert: 1 tile/s × 2 s = 2 tiles to the right
+        Assert.Equal(new Position(2, 0), enemy.Position);
+    }
+
+    // Builds an enemy where only health matters for the test
+    private static EnemyModel CreateEnemyWithHealth(int maxHealth) =>
+        new(maxHealth: maxHealth, speed: 1, route: [new(0, 0), new(5, 0)]);
 }
