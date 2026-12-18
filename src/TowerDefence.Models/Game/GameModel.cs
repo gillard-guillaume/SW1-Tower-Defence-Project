@@ -1,7 +1,7 @@
 using TowerDefence.Models.Enemies;
 using TowerDefence.Models.Towers;
 
-namespace TowerDefence.Models;
+namespace TowerDefence.Models.Game;
 
 public enum GameState
 {
@@ -18,13 +18,13 @@ public class GameModel
     public PlayerModel Player { get; }
     public MapModel Map { get; }
     public GameState GameState { get; private set; }
-    public BaseModel Base { get; }
+    public HomeBaseModel Base { get; }
 
     public IReadOnlyCollection<TowerModel> Towers => _towers.AsReadOnly();
 
     public IReadOnlyCollection<EnemyModel> Enemies => _enemies.AsReadOnly();
 
-    public GameModel(PlayerModel player, MapModel map, BaseModel gameBase)
+    public GameModel(PlayerModel player, MapModel map, HomeBaseModel gameBase)
     {
         ArgumentNullException.ThrowIfNull(player);
         ArgumentNullException.ThrowIfNull(map);
@@ -42,7 +42,7 @@ public class GameModel
         if (GameState != GameState.Running)
             throw new AccessViolationException("Cannot build Tower when not in a Game");
 
-        if (Player.SpendGold(cost))
+        if (Player.TrySpendGold(cost))
         {
             _towers.Add(tower);
             return true;
