@@ -1,7 +1,5 @@
-using System;
-using System.Collections.Generic;
-using System.Collections.ObjectModel;
 using TowerDefence.Models.Enemies;
+using TowerDefence.Models.Towers;
 
 namespace TowerDefence.Models;
 

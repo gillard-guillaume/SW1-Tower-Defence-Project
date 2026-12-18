@@ -2,65 +2,92 @@ using TowerDefence.Models.Map;
 
 namespace TowerDefence.Models.Enemies;
 
-public partial class EnemyModel
+public class EnemyModel
 {
     private readonly double _speed;
     private readonly IReadOnlyList<Position> _route;
-    private int _targetIndex = 1;
+    private int _nextPointIndex = 1;
+    private double _speedFactor = 1;
+    private double _slowTimeLeft;
 
-    public EnemyModel(double speed, IReadOnlyList<Position> route, int maxHealth)
+    public EnemyModel(double speed, IReadOnlyList<Position> route, bool isFlying, int maxHealth)
     {
         _speed = speed;
         _route = route;
+        IsFlying = isFlying;
         Health = maxHealth;
         Position = route[0];
     }
+
+    public bool IsFlying { get; }
 
     public int Health { get; private set; }
     public bool IsDead => Health <= 0;
 
     public Position Position { get; private set; }
-    public bool HasReachedBase => Position == _route[^1];
+    public bool HasReachedBase => _nextPointIndex >= _route.Count;
+
+    public double RemainingDistance
+    {
+        get
+        {
+            if (HasReachedBase)
+                return 0;
+
+            double total = Position.DistanceTo(_route[_nextPointIndex]);
+
+            for (int i = _nextPointIndex; i < _route.Count - 1; i++)
+                total += _route[i].DistanceTo(_route[i + 1]);
+
+            return total;
+        }
+    }
 
     public void TakeDamage(int amount)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(amount);
         int newHealth = Health - amount;
-        Health = (Health - amount) < 0 ? 0 : newHealth;
+        Health = newHealth < 0 ? 0 : newHealth;
+    }
+
+    public void SlowDown(double speedFactor, double duration)
+    {
+        _speedFactor = speedFactor;
+        _slowTimeLeft = duration;
     }
 
     public void Move(double deltaTime)
     {
-        double remaining = _speed * deltaTime;
+        double speed = _slowTimeLeft > 0 ? _speed * _speedFactor : _speed;
+        _slowTimeLeft -= deltaTime;
 
-        while (remaining > 0 && _targetIndex < _route.Count)
+        double remaining = speed * deltaTime;
+
+        while (remaining > 0 && _nextPointIndex < _route.Count)
         {
-            Position target = _route[_targetIndex];
-            double distance = Position.DistanceTo(target);
+            Position nextPoint = _route[_nextPointIndex];
+            double distance = Position.DistanceTo(nextPoint);
 
             if (distance > remaining)
             {
-                // Target not reached this tick: move part of the way
-                Position = StepTowards(target, remaining);
+                Position = StepTowards(nextPoint, remaining);
                 return;
             }
 
-            // Target reached: stand on it and keep the rest of the step for the next point
-            Position = target;
+            Position = nextPoint;
             remaining -= distance;
-            _targetIndex++;
+            _nextPointIndex++;
         }
     }
 
-    // Returns the point reached after moving at most maxStep toward target
-    private Position StepTowards(Position target, double maxStep)
+    private Position StepTowards(Position nextPoint, double maxStep)
     {
-        double distance = Position.DistanceTo(target);
+        double distance = Position.DistanceTo(nextPoint);
         if (distance <= maxStep)
-            return target;
+            return nextPoint;
 
-        double dx = target.X - Position.X;
-        double dy = target.Y - Position.Y;
+        double dx = nextPoint.X - Position.X;
+        double dy = nextPoint.Y - Position.Y;
         return new Position(
             Position.X + dx / distance * maxStep,
             Position.Y + dy / distance * maxStep
