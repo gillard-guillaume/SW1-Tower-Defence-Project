@@ -42,7 +42,7 @@ public class GameModel
         if (GameState != GameState.Running)
             throw new AccessViolationException("Cannot build Tower when not in a Game");
 
-        if (Player.SpendGold(cost))
+        if (Player.TrySpendGold(cost))
         {
             _towers.Add(tower);
             return true;

@@ -1,26 +1,29 @@
-using System;
-using System.Collections.Generic;
-
 namespace TowerDefence.Models.Game;
 
 public class PlayerModel
 {
-    public string UserName { get; private set; }
-    public int Gold { get; private set; }
-    public int BaseLevel { get; private set; }
-    public int BestScore { get; private set; }
-    public Dictionary<string, int> TowerLevelDic { get; } = new();
-
-    public PlayerModel(string userName)
+    public PlayerModel(string userName, int startingGold)
     {
-        UserName = !string.IsNullOrWhiteSpace(userName)
-            ? userName
-            : throw new ArgumentException("UserName cannot be empty :", nameof(userName));
+        ArgumentException.ThrowIfNullOrWhiteSpace(userName);
+        ArgumentOutOfRangeException.ThrowIfNegative(startingGold);
+
+        UserName = userName;
+        Gold = startingGold;
     }
 
-    public bool SpendGold(int amount)
+    public string UserName { get; }
+    public int Gold { get; private set; }
+
+    public void EarnGold(int amount)
     {
-        if (amount <= 0 || Gold < amount)
+        ArgumentOutOfRangeException.ThrowIfNegative(amount);
+        Gold += amount;
+    }
+
+    public bool TrySpendGold(int amount)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(amount);
+        if (amount > Gold)
             return false;
 
         Gold -= amount;
