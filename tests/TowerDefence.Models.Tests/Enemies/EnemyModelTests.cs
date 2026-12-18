@@ -100,6 +100,19 @@ public class EnemyModelTests
         Assert.True(enemy.HasReachedBase);
     }
 
+    [Fact]
+    public void Move_PastCorner_UpdatesRemainingDistance()
+    {
+        // Arrange: route of 2 + 5 = 7 tiles
+        var enemy = CreateEnemyWithMovement(speed: 1, route: [new(0, 0), new(2, 0), new(2, 5)]);
+
+        // Act: 1 tile travelled, now at (1, 0), before the corner
+        enemy.Move(deltaTime: 1);
+
+        // Assert: 1 tile to the corner + 5 tiles down = 6
+        Assert.Equal(6, enemy.RemainingDistance, precision: 6);
+    }
+
     // Builds an enemy where only health matters for the test
     private static EnemyModel CreateEnemyWithHealth(int maxHealth) =>
         new(maxHealth: maxHealth, speed: 1, route: [new(0, 0), new(5, 0)]);

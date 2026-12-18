@@ -6,7 +6,7 @@ public partial class EnemyModel
 {
     private readonly double _speed;
     private readonly IReadOnlyList<Position> _route;
-    private int _targetIndex = 1;
+    private int _nextPointIndex = 1;
 
     public EnemyModel(double speed, IReadOnlyList<Position> route, int maxHealth)
     {
@@ -20,7 +20,25 @@ public partial class EnemyModel
     public bool IsDead => Health <= 0;
 
     public Position Position { get; private set; }
-    public bool HasReachedBase => Position == _route[^1];
+    public bool HasReachedBase => _nextPointIndex >= _route.Count;
+
+    public double RemainingDistance // tiles
+    {
+        get
+        {
+            if (HasReachedBase)
+                return 0;
+
+            // From the enemy to its next point
+            double total = Position.DistanceTo(_route[_nextPointIndex]);
+
+            // Then every segment after it, up to the base
+            for (int i = _nextPointIndex; i < _route.Count - 1; i++)
+                total += _route[i].DistanceTo(_route[i + 1]);
+
+            return total;
+        }
+    }
 
     public void TakeDamage(int amount)
     {
@@ -33,9 +51,9 @@ public partial class EnemyModel
     {
         double remaining = _speed * deltaTime;
 
-        while (remaining > 0 && _targetIndex < _route.Count)
+        while (remaining > 0 && _nextPointIndex < _route.Count)
         {
-            Position target = _route[_targetIndex];
+            Position target = _route[_nextPointIndex];
             double distance = Position.DistanceTo(target);
 
             if (distance > remaining)
@@ -48,7 +66,7 @@ public partial class EnemyModel
             // Target reached: stand on it and keep the rest of the step for the next point
             Position = target;
             remaining -= distance;
-            _targetIndex++;
+            _nextPointIndex++;
         }
     }
 
