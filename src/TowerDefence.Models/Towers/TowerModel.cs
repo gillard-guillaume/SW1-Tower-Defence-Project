@@ -23,6 +23,10 @@ public class TowerModel
         Position position
     )
     {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(fireRate);
+        ArgumentNullException.ThrowIfNull(targeting);
+        ArgumentNullException.ThrowIfNull(effect);
+
         _range = range;
         _canTargetFlying = canTargetFlying;
         _reloadTime = 1 / fireRate;

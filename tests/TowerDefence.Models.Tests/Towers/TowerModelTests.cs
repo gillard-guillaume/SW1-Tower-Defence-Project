@@ -141,4 +141,11 @@ public class TowerModelTests
         // Assert: the living enemy was hit (10 - 4 = 6)
         Assert.Equal(6, alive.Health);
     }
+
+    [Fact]
+    public void Constructor_ZeroFireRate_ThrowsArgumentOutOfRangeException()
+    {
+        // Act + Assert: a fire rate of 0 would make a tower that never reloads
+        Assert.Throws<ArgumentOutOfRangeException>(() => SampleTowers.AtOrigin(fireRate: 0));
+    }
 }
