@@ -65,6 +65,23 @@ public class TowerModelTests
         Assert.Equal(10, strong.Health);
     }
 
+    [Fact]
+    public void ChangeTargeting_ToWeakest_ShootsWeakestEnemy()
+    {
+        // Arrange: tower starts with closest targeting, the strong enemy is closer
+        var tower = CreateTower(damage: 4, targeting: new ClosestTargeting());
+        var weak = CreateEnemyAt(x: 2, maxHealth: 5);
+        var strong = CreateEnemyAt(x: 1, maxHealth: 10);
+
+        // Act: the player switches to weakest during the game
+        tower.ChangeTargeting(new WeakestTargeting());
+        tower.Update(deltaTime: 0.1, enemies: [strong, weak]);
+
+        // Assert: the weak enemy was hit, not the closest one (5 - 4 = 1)
+        Assert.Equal(1, weak.Health);
+        Assert.Equal(10, strong.Health);
+    }
+
     // Builds a tower at (0, 0); tests pass the values that matter to them
     private static TowerModel CreateTower(
         double range = 3,

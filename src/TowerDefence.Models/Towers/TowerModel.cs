@@ -10,7 +10,7 @@ public class TowerModel
     private readonly int _damage;
     private readonly double _reloadTime; // seconds between two shots
     private double _timeSinceLastShot; // seconds
-    private readonly ITargetingStrategy _targeting;
+    private ITargetingStrategy _targeting;
 
     public TowerModel(
         double range,
@@ -52,5 +52,11 @@ public class TowerModel
 
         target.TakeDamage(_damage);
         _timeSinceLastShot = 0;
+    }
+
+    public void ChangeTargeting(ITargetingStrategy targeting)
+    {
+        ArgumentNullException.ThrowIfNull(targeting);
+        _targeting = targeting;
     }
 }
