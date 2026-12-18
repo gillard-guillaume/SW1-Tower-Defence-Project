@@ -1,19 +1,18 @@
+using TowerDefence.Models.Combat;
+
 namespace TowerDefence.Models.Game;
 
 public class HomeBaseModel
 {
+    private readonly HealthPoints _healthPoints;
+
     public HomeBaseModel(int maxHealth)
     {
-        Health = maxHealth;
+        _healthPoints = new HealthPoints(maxHealth);
     }
 
-    public int Health { get; private set; }
-    public bool IsDestroyed => Health <= 0;
+    public int Health => _healthPoints.Current;
+    public bool IsDestroyed => _healthPoints.IsDepleted;
 
-    public void TakeDamage(int amount)
-    {
-        ArgumentOutOfRangeException.ThrowIfNegative(amount);
-        int newHealth = Health - amount;
-        Health = newHealth < 0 ? 0 : newHealth;
-    }
+    public void TakeDamage(int amount) => _healthPoints.TakeDamage(amount);
 }

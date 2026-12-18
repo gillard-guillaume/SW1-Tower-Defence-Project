@@ -1,3 +1,4 @@
+using TowerDefence.Models.Combat;
 using TowerDefence.Models.Map;
 
 namespace TowerDefence.Models.Enemies;
@@ -6,6 +7,7 @@ public class EnemyModel
 {
     private readonly double _speed;
     private readonly IReadOnlyList<Position> _route;
+    private readonly HealthPoints _healthPoints;
     private int _nextPointIndex = 1;
     private double _speedFactor = 1;
     private double _slowTimeLeft;
@@ -14,15 +16,15 @@ public class EnemyModel
     {
         _speed = speed;
         _route = route;
+        _healthPoints = new HealthPoints(maxHealth);
         IsFlying = isFlying;
-        Health = maxHealth;
         Position = route[0];
     }
 
     public bool IsFlying { get; }
 
-    public int Health { get; private set; }
-    public bool IsDead => Health <= 0;
+    public int Health => _healthPoints.Current;
+    public bool IsDead => _healthPoints.IsDepleted;
 
     public Position Position { get; private set; }
     public bool HasReachedBase => _nextPointIndex >= _route.Count;
@@ -43,12 +45,7 @@ public class EnemyModel
         }
     }
 
-    public void TakeDamage(int amount)
-    {
-        ArgumentOutOfRangeException.ThrowIfNegative(amount);
-        int newHealth = Health - amount;
-        Health = newHealth < 0 ? 0 : newHealth;
-    }
+    public void TakeDamage(int amount) => _healthPoints.TakeDamage(amount);
 
     public void SlowDown(double speedFactor, double duration)
     {
