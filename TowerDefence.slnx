@@ -5,4 +5,7 @@
     <Project Path="src/TowerDefence.ViewModels/TowerDefence.ViewModels.csproj" />
     <Project Path="src/TowerDefence.Views/TowerDefence.Views.csproj" />
   </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/TowerDefence.Models.Tests/TowerDefence.Models.Tests.csproj" />
+  </Folder>
 </Solution>
