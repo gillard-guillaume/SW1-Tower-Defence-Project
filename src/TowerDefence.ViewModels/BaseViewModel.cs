@@ -1,12 +1,12 @@
-using TowerDefence.Models;
+using TowerDefence.Models.Game;
 
 namespace TowerDefence.ViewModels;
 
 public class BaseViewModel : GameEntityViewModel
 {
-    public BaseModel BaseModel { get; }
+    public HomeBaseModel BaseModel { get; }
 
-    public BaseViewModel(BaseModel baseModel)
+    public BaseViewModel(HomeBaseModel baseModel)
     {
         BaseModel = baseModel;
     }

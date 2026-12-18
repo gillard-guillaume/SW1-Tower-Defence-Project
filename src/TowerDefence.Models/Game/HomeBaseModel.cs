@@ -1,8 +1,8 @@
-namespace TowerDefence.Models;
+namespace TowerDefence.Models.Game;
 
-public class BaseModel : BuildingModel
+public class HomeBaseModel : BuildingModel
 {
-    public BaseModel(
+    public HomeBaseModel(
         string name,
         int maxLevel,
         int level,
