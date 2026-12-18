@@ -13,6 +13,8 @@ public partial class EnemyModel
 
     public void TakeDamage(int amount)
     {
-        Health -= amount;
+        // Health never goes below zero
+        int newHealth = Health - amount;
+        Health = (Health - amount) < 0 ? 0 : newHealth;
     }
 }

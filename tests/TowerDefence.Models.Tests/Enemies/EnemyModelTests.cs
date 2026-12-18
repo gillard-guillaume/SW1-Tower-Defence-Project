@@ -18,4 +18,17 @@ public class EnemyModelTests
         // Assert: check the result (expected value first, actual value second)
         Assert.Equal(7, enemy.Health);
     }
+
+    [Fact]
+    public void TakeDamage_AmountGreaterThanHealth_HealthStopsAtZero()
+    {
+        // Arrange
+        var enemy = new EnemyModel(maxHealth: 2);
+
+        // Act
+        enemy.TakeDamage(5);
+
+        // Assert
+        Assert.Equal(0, enemy.Health);
+    }
 }
