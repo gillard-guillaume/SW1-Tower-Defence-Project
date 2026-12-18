@@ -1,6 +1,4 @@
-using System;
-
-namespace TowerDefence.Models;
+namespace TowerDefence.Models.Towers;
 
 public class TowerModel : BuildingModel
 {

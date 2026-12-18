@@ -1,4 +1,4 @@
-using TowerDefence.Models;
+using TowerDefence.Models.Towers;
 
 namespace TowerDefence.ViewModels;
 
