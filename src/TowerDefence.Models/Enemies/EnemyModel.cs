@@ -6,6 +6,7 @@ public partial class EnemyModel
 {
     private readonly double _speed;
     private readonly IReadOnlyList<Position> _route;
+    private int _targetIndex = 1;
 
     public EnemyModel(double speed, IReadOnlyList<Position> route, int maxHealth)
     {
@@ -29,7 +30,25 @@ public partial class EnemyModel
 
     public void Move(double deltaTime)
     {
-        Position = StepTowards(_route[1], _speed * deltaTime);
+        double remaining = _speed * deltaTime;
+
+        while (remaining > 0 && _targetIndex < _route.Count)
+        {
+            Position target = _route[_targetIndex];
+            double distance = Position.DistanceTo(target);
+
+            if (distance > remaining)
+            {
+                // Target not reached this tick: move part of the way
+                Position = StepTowards(target, remaining);
+                return;
+            }
+
+            // Target reached: stand on it and keep the rest of the step for the next point
+            Position = target;
+            remaining -= distance;
+            _targetIndex++;
+        }
     }
 
     // Returns the point reached after moving at most maxStep toward target
