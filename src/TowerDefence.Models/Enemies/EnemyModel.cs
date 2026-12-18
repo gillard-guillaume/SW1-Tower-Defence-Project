@@ -2,7 +2,7 @@ using TowerDefence.Models.Map;
 
 namespace TowerDefence.Models.Enemies;
 
-public partial class EnemyModel
+public class EnemyModel
 {
     private readonly double _speed;
     private readonly IReadOnlyList<Position> _route;
@@ -44,7 +44,7 @@ public partial class EnemyModel
     {
         ArgumentOutOfRangeException.ThrowIfNegative(amount);
         int newHealth = Health - amount;
-        Health = (Health - amount) < 0 ? 0 : newHealth;
+        Health = newHealth < 0 ? 0 : newHealth;
     }
 
     public void SlowDown(double speedFactor, double duration)
@@ -62,29 +62,29 @@ public partial class EnemyModel
 
         while (remaining > 0 && _nextPointIndex < _route.Count)
         {
-            Position target = _route[_nextPointIndex];
-            double distance = Position.DistanceTo(target);
+            Position nextPoint = _route[_nextPointIndex];
+            double distance = Position.DistanceTo(nextPoint);
 
             if (distance > remaining)
             {
-                Position = StepTowards(target, remaining);
+                Position = StepTowards(nextPoint, remaining);
                 return;
             }
 
-            Position = target;
+            Position = nextPoint;
             remaining -= distance;
             _nextPointIndex++;
         }
     }
 
-    private Position StepTowards(Position target, double maxStep)
+    private Position StepTowards(Position nextPoint, double maxStep)
     {
-        double distance = Position.DistanceTo(target);
+        double distance = Position.DistanceTo(nextPoint);
         if (distance <= maxStep)
-            return target;
+            return nextPoint;
 
-        double dx = target.X - Position.X;
-        double dy = target.Y - Position.Y;
+        double dx = nextPoint.X - Position.X;
+        double dy = nextPoint.Y - Position.Y;
         return new Position(
             Position.X + dx / distance * maxStep,
             Position.Y + dy / distance * maxStep
