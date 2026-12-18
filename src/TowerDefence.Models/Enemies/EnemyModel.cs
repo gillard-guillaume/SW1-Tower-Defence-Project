@@ -12,7 +12,7 @@ public partial class EnemyModel
 
     public void TakeDamage(int amount)
     {
-        // Health never goes below zero
+        ArgumentOutOfRangeException.ThrowIfNegative(amount);
         int newHealth = Health - amount;
         Health = (Health - amount) < 0 ? 0 : newHealth;
     }

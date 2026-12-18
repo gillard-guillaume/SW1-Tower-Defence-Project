@@ -49,4 +49,14 @@ public class EnemyModelTests
         // Assert
         Assert.True(enemy.IsDead);
     }
+
+    [Fact]
+    public void TakeDamage_NegativeAmount_ThrowsArgumentOutOfRangeException()
+    {
+        // Arrange
+        var enemy = new EnemyModel(maxHealth: 10);
+
+        // Act + Assert
+        Assert.Throws<ArgumentOutOfRangeException>(() => enemy.TakeDamage(-5));
+    }
 }
