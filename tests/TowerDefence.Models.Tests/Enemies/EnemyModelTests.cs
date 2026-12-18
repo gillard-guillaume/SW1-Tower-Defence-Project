@@ -65,7 +65,7 @@ public class EnemyModelTests
     public void Move_StraightRoute_AdvancesBySpeedTimesTime()
     {
         // Arrange: speed 1 tile per second, straight route from (0, 0) to (5, 0)
-        var enemy = new EnemyModel(maxHealth: 10, speed: 1, route: [new(0, 0), new(5, 0)]);
+        var enemy = CreateEnemyWithMovement(speed: 1, route: [new(0, 0), new(5, 0)]);
 
         // Act: 2 seconds pass
         enemy.Move(deltaTime: 2);
@@ -78,11 +78,7 @@ public class EnemyModelTests
     public void Move_PastCorner_ContinuesTowardNextPoint()
     {
         // Arrange: route goes right to (2, 0), then down to (2, 5)
-        var enemy = new EnemyModel(
-            maxHealth: 10,
-            speed: 1,
-            route: [new(0, 0), new(2, 0), new(2, 5)]
-        );
+        var enemy = CreateEnemyWithMovement(speed: 1, route: [new(0, 0), new(2, 0), new(2, 5)]);
 
         // Act: 3 seconds = 2 tiles to the corner, then 1 tile down (Y grows downward)
         enemy.Move(deltaTime: 3);
@@ -91,7 +87,26 @@ public class EnemyModelTests
         Assert.Equal(new Position(2, 1), enemy.Position);
     }
 
+    [Fact]
+    public void Move_ReachesLastPoint_HasReachedBase()
+    {
+        // Arrange: base is 2 tiles away
+        var enemy = CreateEnemyWithMovement(speed: 1, route: [new(0, 0), new(2, 0)]);
+
+        // Act: 5 seconds, more than enough to arrive
+        enemy.Move(deltaTime: 5);
+
+        // Assert
+        Assert.True(enemy.HasReachedBase);
+    }
+
     // Builds an enemy where only health matters for the test
     private static EnemyModel CreateEnemyWithHealth(int maxHealth) =>
         new(maxHealth: maxHealth, speed: 1, route: [new(0, 0), new(5, 0)]);
+
+    // Builds an enemy where only movement matters for the test
+    private static EnemyModel CreateEnemyWithMovement(
+        double speed,
+        IReadOnlyList<Position> route
+    ) => new(maxHealth: 10, speed: speed, route: route);
 }

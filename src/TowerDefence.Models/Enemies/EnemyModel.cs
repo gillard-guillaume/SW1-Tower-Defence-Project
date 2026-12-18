@@ -20,6 +20,7 @@ public partial class EnemyModel
     public bool IsDead => Health <= 0;
 
     public Position Position { get; private set; }
+    public bool HasReachedBase => Position == _route[^1];
 
     public void TakeDamage(int amount)
     {
