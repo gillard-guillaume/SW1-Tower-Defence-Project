@@ -126,4 +126,19 @@ public class EnemyModelTests
         // Assert: 2 tiles/s × 0.5 × 1 s = 1 tile
         Assert.Equal(new Position(1, 0), enemy.Position);
     }
+
+    [Fact]
+    public void Move_AfterSlowEnds_BackToNormalSpeed()
+    {
+        // Arrange: speed 2, slowed to half speed for 1 second only
+        var enemy = SampleEnemies.OnRoute(route: [new(0, 0), new(9, 0)], speed: 2);
+        enemy.SlowDown(speedFactor: 0.5, duration: 1);
+
+        // Act: 1 second slowed, then 1 second at normal speed
+        enemy.Move(deltaTime: 1);
+        enemy.Move(deltaTime: 1);
+
+        // Assert: 1 tile while slowed + 2 tiles at normal speed = 3
+        Assert.Equal(new Position(3, 0), enemy.Position);
+    }
 }
