@@ -8,6 +8,7 @@ namespace TowerDefence.Models.Towers;
 public class TowerModel
 {
     private readonly double _range;
+    private readonly bool _canTargetFlying;
     private readonly double _reloadTime;
     private ITargetingStrategy _targeting;
     private readonly IAttackEffect _effect;
@@ -15,6 +16,7 @@ public class TowerModel
 
     public TowerModel(
         double range,
+        bool canTargetFlying,
         double fireRate,
         ITargetingStrategy targeting,
         IAttackEffect effect,
@@ -22,6 +24,7 @@ public class TowerModel
     )
     {
         _range = range;
+        _canTargetFlying = canTargetFlying;
         _reloadTime = 1 / fireRate;
         _targeting = targeting;
         _effect = effect;
@@ -40,9 +43,10 @@ public class TowerModel
         if (_timeSinceLastShot < _reloadTime)
             return;
 
-        // Enemies the tower can reach
+        // Enemies the tower can reach: in range, and not flying unless it can target flyers
         List<EnemyModel> inRange = enemies
             .Where(enemy => Position.DistanceTo(enemy.Position) <= _range)
+            .Where(enemy => _canTargetFlying || !enemy.IsFlying)
             .ToList();
 
         // The strategy decides which one to shoot

@@ -105,4 +105,21 @@ public class TowerModelTests
         Assert.Equal(6, target.Health);
         Assert.Equal(6, neighbour.Health);
     }
+
+    [Fact]
+    public void Update_GroundOnlyTower_IgnoresFlyingEnemy()
+    {
+        // Arrange: a tower that cannot target flying enemies, a flyer in range
+        var tower = SampleTowers.AtOrigin(
+            canTargetFlying: false,
+            effect: new DamageEffect(damage: 4)
+        );
+        var flyer = SampleEnemies.At(x: 2, maxHealth: 10, isFlying: true);
+
+        // Act
+        tower.Update(deltaTime: 0.1, enemies: [flyer]);
+
+        // Assert: health unchanged
+        Assert.Equal(10, flyer.Health);
+    }
 }

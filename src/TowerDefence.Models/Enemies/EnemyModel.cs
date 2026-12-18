@@ -10,13 +10,16 @@ public class EnemyModel
     private double _speedFactor = 1;
     private double _slowTimeLeft;
 
-    public EnemyModel(double speed, IReadOnlyList<Position> route, int maxHealth)
+    public EnemyModel(double speed, IReadOnlyList<Position> route, bool isFlying, int maxHealth)
     {
         _speed = speed;
         _route = route;
+        IsFlying = isFlying;
         Health = maxHealth;
         Position = route[0];
     }
+
+    public bool IsFlying { get; }
 
     public int Health { get; private set; }
     public bool IsDead => Health <= 0;
