@@ -112,4 +112,18 @@ public class EnemyModelTests
         // Assert: 1 tile to the corner + 5 tiles down = 6
         Assert.Equal(6, enemy.RemainingDistance, precision: 6);
     }
+
+    [Fact]
+    public void Move_WhileSlowed_AdvancesAtReducedSpeed()
+    {
+        // Arrange: speed 2, slowed to half speed for 5 seconds
+        var enemy = SampleEnemies.OnRoute(route: [new(0, 0), new(9, 0)], speed: 2);
+        enemy.SlowDown(speedFactor: 0.5, duration: 5);
+
+        // Act
+        enemy.Move(deltaTime: 1);
+
+        // Assert: 2 tiles/s × 0.5 × 1 s = 1 tile
+        Assert.Equal(new Position(1, 0), enemy.Position);
+    }
 }

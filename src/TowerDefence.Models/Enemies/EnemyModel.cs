@@ -7,6 +7,8 @@ public partial class EnemyModel
     private readonly double _speed;
     private readonly IReadOnlyList<Position> _route;
     private int _nextPointIndex = 1;
+    private double _speedFactor = 1;
+    private double _slowTimeLeft;
 
     public EnemyModel(double speed, IReadOnlyList<Position> route, int maxHealth)
     {
@@ -22,17 +24,15 @@ public partial class EnemyModel
     public Position Position { get; private set; }
     public bool HasReachedBase => _nextPointIndex >= _route.Count;
 
-    public double RemainingDistance // tiles
+    public double RemainingDistance
     {
         get
         {
             if (HasReachedBase)
                 return 0;
 
-            // From the enemy to its next point
             double total = Position.DistanceTo(_route[_nextPointIndex]);
 
-            // Then every segment after it, up to the base
             for (int i = _nextPointIndex; i < _route.Count - 1; i++)
                 total += _route[i].DistanceTo(_route[i + 1]);
 
@@ -47,9 +47,18 @@ public partial class EnemyModel
         Health = (Health - amount) < 0 ? 0 : newHealth;
     }
 
+    public void SlowDown(double speedFactor, double duration)
+    {
+        _speedFactor = speedFactor;
+        _slowTimeLeft = duration;
+    }
+
     public void Move(double deltaTime)
     {
-        double remaining = _speed * deltaTime;
+        double speed = _slowTimeLeft > 0 ? _speed * _speedFactor : _speed;
+        _slowTimeLeft -= deltaTime;
+
+        double remaining = speed * deltaTime;
 
         while (remaining > 0 && _nextPointIndex < _route.Count)
         {
@@ -58,19 +67,16 @@ public partial class EnemyModel
 
             if (distance > remaining)
             {
-                // Target not reached this tick: move part of the way
                 Position = StepTowards(target, remaining);
                 return;
             }
 
-            // Target reached: stand on it and keep the rest of the step for the next point
             Position = target;
             remaining -= distance;
             _nextPointIndex++;
         }
     }
 
-    // Returns the point reached after moving at most maxStep toward target
     private Position StepTowards(Position target, double maxStep)
     {
         double distance = Position.DistanceTo(target);
