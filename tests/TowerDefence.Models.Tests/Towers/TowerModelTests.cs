@@ -19,4 +19,18 @@ public class TowerModelTests
         // Assert: 10 - 4 = 6
         Assert.Equal(6, enemy.Health);
     }
+
+    [Fact]
+    public void Update_EnemyOutOfRange_DoesNotDamageIt()
+    {
+        // Arrange: tower at (0, 0) with range 3, enemy 5 tiles away
+        var tower = new TowerModel(position: new(0, 0), range: 3, damage: 4);
+        var enemy = new EnemyModel(maxHealth: 10, speed: 1, route: [new(5, 0), new(9, 0)]);
+
+        // Act
+        tower.Update(enemies: [enemy]);
+
+        // Assert: health unchanged
+        Assert.Equal(10, enemy.Health);
+    }
 }
