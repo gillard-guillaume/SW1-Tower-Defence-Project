@@ -1,29 +1,30 @@
 using TowerDefence.Models.Enemies;
 using TowerDefence.Models.Map;
+using TowerDefence.Models.Towers.AttackEffects;
 using TowerDefence.Models.Towers.Targeting;
 
 namespace TowerDefence.Models.Towers;
 
 public class TowerModel
 {
-    private readonly double _range; // tiles
-    private readonly int _damage;
-    private readonly double _reloadTime; // seconds between two shots
-    private double _timeSinceLastShot; // seconds
+    private readonly double _range;
+    private readonly double _reloadTime;
     private ITargetingStrategy _targeting;
+    private readonly IAttackEffect _effect;
+    private double _timeSinceLastShot;
 
     public TowerModel(
         double range,
-        int damage,
         double fireRate,
         ITargetingStrategy targeting,
+        IAttackEffect effect,
         Position position
     )
     {
         _range = range;
-        _damage = damage;
         _reloadTime = 1 / fireRate;
         _targeting = targeting;
+        _effect = effect;
         _timeSinceLastShot = _reloadTime; // can shoot directly after creation
         Position = position;
     }
@@ -32,11 +33,10 @@ public class TowerModel
 
     // Recomputes the enemies in range every tick instead of keeping a list per tower:
     // nothing to keep in sync when enemies die, leave range or reach the base
-
     public void Update(double deltaTime, IReadOnlyList<EnemyModel> enemies)
     {
-        _timeSinceLastShot += deltaTime;
         // Still reloading: no shot this tick
+        _timeSinceLastShot += deltaTime;
         if (_timeSinceLastShot < _reloadTime)
             return;
 
@@ -50,7 +50,8 @@ public class TowerModel
         if (target is null)
             return;
 
-        target.TakeDamage(_damage);
+        // The effect decides what the shot does
+        _effect.Apply(target, enemies);
         _timeSinceLastShot = 0;
     }
 

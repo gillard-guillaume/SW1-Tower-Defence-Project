@@ -1,4 +1,5 @@
 using TowerDefence.Models.Tests.Helpers;
+using TowerDefence.Models.Towers.AttackEffects;
 using TowerDefence.Models.Towers.Targeting;
 
 namespace TowerDefence.Models.Tests.Towers;
@@ -9,7 +10,7 @@ public class TowerModelTests
     public void Update_EnemyInRange_DamagesIt()
     {
         // Arrange: tower at (0, 0) with range 3, enemy 2 tiles away
-        var tower = SampleTowers.AtOrigin(range: 3, damage: 4);
+        var tower = SampleTowers.AtOrigin(range: 3, effect: new DamageEffect(damage: 4));
         var enemy = SampleEnemies.At(x: 2, maxHealth: 10);
 
         // Act
@@ -37,7 +38,7 @@ public class TowerModelTests
     public void Update_SecondTickBeforeReload_DoesNotShoot()
     {
         // Arrange: 1 shot per second, enemy in range
-        var tower = SampleTowers.AtOrigin(damage: 4, fireRate: 1);
+        var tower = SampleTowers.AtOrigin(fireRate: 1, effect: new DamageEffect(damage: 4));
         var enemy = SampleEnemies.At(x: 2, maxHealth: 10);
 
         // Act: two ticks, 0.1 s apart
@@ -52,7 +53,10 @@ public class TowerModelTests
     public void Update_WeakestTargeting_ShootsWeakestEnemyInRange()
     {
         // Arrange: both enemies in range, the weak one is second in the list
-        var tower = SampleTowers.AtOrigin(damage: 4, targeting: new WeakestTargeting());
+        var tower = SampleTowers.AtOrigin(
+            targeting: new WeakestTargeting(),
+            effect: new DamageEffect(damage: 4)
+        );
         var weak = SampleEnemies.At(x: 2, maxHealth: 5);
         var strong = SampleEnemies.At(x: 1, maxHealth: 10);
 
@@ -68,7 +72,10 @@ public class TowerModelTests
     public void ChangeTargeting_ToWeakest_ShootsWeakestEnemy()
     {
         // Arrange: tower starts with closest targeting, the strong enemy is closer
-        var tower = SampleTowers.AtOrigin(damage: 4, targeting: new ClosestTargeting());
+        var tower = SampleTowers.AtOrigin(
+            targeting: new ClosestTargeting(),
+            effect: new DamageEffect(damage: 4)
+        );
         var weak = SampleEnemies.At(x: 2, maxHealth: 5);
         var strong = SampleEnemies.At(x: 1, maxHealth: 10);
 
@@ -79,5 +86,23 @@ public class TowerModelTests
         // Assert: the weak enemy was hit, not the closest one (5 - 4 = 1)
         Assert.Equal(1, weak.Health);
         Assert.Equal(10, strong.Health);
+    }
+
+    [Fact]
+    public void Update_AreaEffect_HitsEnemiesNearTarget()
+    {
+        // Arrange: area damage 4 in a radius of 1, two enemies close together
+        var tower = SampleTowers.AtOrigin(
+            effect: new AreaEffect(wrappedEffect: new DamageEffect(damage: 4), radius: 1)
+        );
+        var target = SampleEnemies.At(x: 2, maxHealth: 10);
+        var neighbour = SampleEnemies.At(x: 2.5, maxHealth: 10);
+
+        // Act
+        tower.Update(deltaTime: 0.1, enemies: [target, neighbour]);
+
+        // Assert: both lose 4 health
+        Assert.Equal(6, target.Health);
+        Assert.Equal(6, neighbour.Health);
     }
 }
