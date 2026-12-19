@@ -1,5 +1,6 @@
 using TowerDefence.Models.Data;
 using TowerDefence.Models.Map;
+using TowerDefence.ViewModels.Enemies;
 using TowerDefence.ViewModels.Game;
 using TowerDefence.ViewModels.Tests.Helpers;
 
@@ -43,5 +44,23 @@ public class GameViewModelTests
 
         // Assert
         Assert.Single(viewModel.Enemies);
+    }
+
+    [Fact]
+    public void Update_EnemyAlreadyShown_RefreshesItsViewModel()
+    {
+        // Arrange: a first tick creates the enemy view model
+        var game = SampleGames.Create();
+        var viewModel = new GameViewModel(game, MapLoader.Parse("S##B"), tileSize: 32);
+        game.AddEnemy(SampleEnemies.At());
+        viewModel.Update(0.1);
+        var changedProperties = new List<string?>();
+        viewModel.Enemies[0].PropertyChanged += (_, e) => changedProperties.Add(e.PropertyName);
+
+        // Act
+        viewModel.Update(0.1);
+
+        // Assert
+        Assert.Contains(nameof(EnemyViewModel.X), changedProperties);
     }
 }

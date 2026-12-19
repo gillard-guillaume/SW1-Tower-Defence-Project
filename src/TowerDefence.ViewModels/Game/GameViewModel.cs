@@ -31,6 +31,7 @@ public class GameViewModel : ViewModelBase
     {
         _game.Update(deltaTime);
         AddNewEnemies();
+        RefreshEnemies();
     }
 
     // One tile view model per square, read from the map
@@ -58,5 +59,12 @@ public class GameViewModel : ViewModelBase
             _enemyViewModels.Add(enemy, enemyViewModel);
             Enemies.Add(enemyViewModel);
         }
+    }
+
+    // Tells the view to read every enemy's position and health again
+    private void RefreshEnemies()
+    {
+        foreach (var enemyViewModel in Enemies)
+            enemyViewModel.Refresh();
     }
 }
