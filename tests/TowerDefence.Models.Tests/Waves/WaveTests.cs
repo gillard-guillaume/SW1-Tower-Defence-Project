@@ -10,7 +10,10 @@ public class WaveTests
     {
         // Arrange: one runner, 2 seconds after the wave starts
         var wave = new Wave(
-            groups: [new SpawnGroup(Enemy: "runner", Count: 1, SpawnInterval: 0, StartTime: 2)],
+            spawnGroups:
+            [
+                new SpawnGroup(Enemy: "runner", Count: 1, SpawnInterval: 0, StartTime: 2),
+            ],
             enemyFactory: new SampleEnemyFactory()
         );
 
@@ -26,11 +29,34 @@ public class WaveTests
     {
         // Arrange: one runner, 2 seconds after the wave starts
         var wave = new Wave(
-            groups: [new SpawnGroup(Enemy: "runner", Count: 1, SpawnInterval: 0, StartTime: 2)],
+            spawnGroups:
+            [
+                new SpawnGroup(Enemy: "runner", Count: 1, SpawnInterval: 0, StartTime: 2),
+            ],
             enemyFactory: new SampleEnemyFactory()
         );
 
         // Act: only 1 second has passed
+        var spawned = wave.Update(deltaTime: 1);
+
+        // Assert
+        Assert.Empty(spawned);
+    }
+
+    [Fact]
+    public void Update_AfterEnemySpawned_DoesNotSpawnItAgain()
+    {
+        // Arrange: one runner at the wave start, already spawned
+        var wave = new Wave(
+            spawnGroups:
+            [
+                new SpawnGroup(Enemy: "runner", Count: 1, SpawnInterval: 0, StartTime: 0),
+            ],
+            enemyFactory: new SampleEnemyFactory()
+        );
+        wave.Update(deltaTime: 1);
+
+        // Act: next tick
         var spawned = wave.Update(deltaTime: 1);
 
         // Assert
