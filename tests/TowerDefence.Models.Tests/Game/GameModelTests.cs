@@ -1,0 +1,126 @@
+using TowerDefence.Models.Tests.Helpers;
+using TowerDefence.Models.Towers.AttackEffects;
+
+namespace TowerDefence.Models.Tests.Game;
+
+public class GameModelTests
+{
+    [Fact]
+    public void Update_EnemyOnRoute_MovesEnemy()
+    {
+        // Arrange: route of 10 tiles, speed 1 tile per second
+        var enemy = SampleEnemies.OnRoute(route: [new(0, 0), new(10, 0)], speed: 1);
+        var game = SampleGames.Create();
+        game.AddEnemy(enemy);
+
+        // Act: 2 seconds pass
+        game.Update(deltaTime: 2);
+
+        // Assert: 10 - 2 = 8 tiles left
+        Assert.Equal(8, enemy.RemainingDistance);
+    }
+
+    [Fact]
+    public void Update_EnemyInTowerRange_TowerDamagesEnemy()
+    {
+        // Arrange: tower at (0, 0) with range 3 and 4 damage, enemy 2 tiles away
+        var tower = SampleTowers.AtOrigin(range: 3, effect: new DamageEffect(damage: 4));
+        var enemy = SampleEnemies.At(x: 2, maxHealth: 10);
+        var game = SampleGames.Create();
+        game.AddEnemy(enemy);
+        game.AddTower(tower);
+
+        // Act
+        game.Update(deltaTime: 0.1);
+
+        // Assert: 10 - 4 = 6
+        Assert.Equal(6, enemy.Health);
+    }
+
+    [Fact]
+    public void Update_EnemyKilled_RemovedFromGame()
+    {
+        // Arrange: tower deals 4 damage, enemy has 4 health
+        var tower = SampleTowers.AtOrigin(range: 3, effect: new DamageEffect(damage: 4));
+        var enemy = SampleEnemies.At(x: 2, maxHealth: 4);
+        var game = SampleGames.Create();
+        game.AddEnemy(enemy);
+        game.AddTower(tower);
+
+        // Act
+        game.Update(deltaTime: 0.1);
+
+        // Assert
+        Assert.Empty(game.Enemies);
+    }
+
+    [Fact]
+    public void Update_EnemyKilled_PlayerEarnsBounty()
+    {
+        // Arrange: tower kills the enemy in one shot, enemy is worth 5 gold
+        var tower = SampleTowers.AtOrigin(range: 3, effect: new DamageEffect(damage: 4));
+        var enemy = SampleEnemies.At(x: 2, maxHealth: 4, bounty: 5);
+        var game = SampleGames.Create(startingGold: 0);
+        game.AddEnemy(enemy);
+        game.AddTower(tower);
+
+        // Act
+        game.Update(deltaTime: 0.1);
+
+        // Assert
+        Assert.Equal(5, game.Player.Gold);
+    }
+
+    [Fact]
+    public void Update_EnemyReachesBase_DamagesBaseAndIsRemoved()
+    {
+        // Arrange: base 1 tile away, enemy deals 3 damage to it
+        var enemy = SampleEnemies.OnRoute(route: [new(0, 0), new(1, 0)], speed: 1, damageToBase: 3);
+        var game = SampleGames.Create(baseHealth: 10);
+        game.AddEnemy(enemy);
+
+        // Act: 2 seconds, enough to arrive
+        game.Update(deltaTime: 2);
+
+        // Assert: 10 - 3 = 7, and the enemy is gone
+        Assert.Equal(7, game.HomeBase.Health);
+        Assert.Empty(game.Enemies);
+    }
+
+    [Fact]
+    public void Update_BaseDestroyed_RaisesGameLost()
+    {
+        // Arrange: enemy deals 10 damage to a base with 10 health
+        var enemy = SampleEnemies.OnRoute(route: [new(0, 0), new(1, 0)], damageToBase: 10);
+        var game = SampleGames.Create(baseHealth: 10);
+        game.AddEnemy(enemy);
+        var gameLost = false;
+        // Subscribe a function that runs only when GameModel invokes GameLost
+        game.GameLost += (_, _) => gameLost = true;
+
+        // Act
+        game.Update(deltaTime: 2);
+
+        // Assert
+        Assert.True(gameLost);
+    }
+
+    [Fact]
+    public void Update_AfterGameLost_DoesNotRaiseGameLostAgain()
+    {
+        // Arrange: base destroyed on the first update
+        var enemy = SampleEnemies.OnRoute(route: [new(0, 0), new(1, 0)], damageToBase: 10);
+        var game = SampleGames.Create(baseHealth: 10);
+        game.AddEnemy(enemy);
+        var gameLostCount = 0;
+        // Subscribe a function that counts each time GameModel invokes GameLost
+        game.GameLost += (_, _) => gameLostCount++;
+
+        // Act: two ticks
+        game.Update(deltaTime: 2);
+        game.Update(deltaTime: 2);
+
+        // Assert: raised only once
+        Assert.Equal(1, gameLostCount);
+    }
+}

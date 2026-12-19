@@ -9,6 +9,10 @@ public class SlowEffect : IAttackEffect
 
     public SlowEffect(double speedFactor, double duration)
     {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(speedFactor);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(speedFactor, 1);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(duration);
+
         _speedFactor = speedFactor;
         _duration = duration;
     }

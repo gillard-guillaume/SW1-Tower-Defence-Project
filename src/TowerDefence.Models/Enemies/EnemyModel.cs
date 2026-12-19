@@ -12,13 +12,28 @@ public class EnemyModel
     private double _speedFactor = 1;
     private double _slowTimeLeft;
 
-    public EnemyModel(double speed, IReadOnlyList<Position> route, bool isFlying, int maxHealth)
+    public EnemyModel(
+        double speed,
+        IReadOnlyList<Position> route,
+        bool isFlying,
+        int maxHealth,
+        int bounty,
+        int damageToBase
+    )
     {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(speed);
+        ArgumentNullException.ThrowIfNull(route);
+        ArgumentOutOfRangeException.ThrowIfLessThan(route.Count, 2);
+        ArgumentOutOfRangeException.ThrowIfNegative(bounty);
+        ArgumentOutOfRangeException.ThrowIfNegative(damageToBase);
+
         _speed = speed;
         _route = route;
         _healthPoints = new HealthPoints(maxHealth);
         IsFlying = isFlying;
         Position = route[0];
+        Bounty = bounty;
+        DamageToBase = damageToBase;
     }
 
     public bool IsFlying { get; }
@@ -44,6 +59,8 @@ public class EnemyModel
             return total;
         }
     }
+    public int Bounty { get; }
+    public int DamageToBase { get; }
 
     public void TakeDamage(int amount) => _healthPoints.TakeDamage(amount);
 
