@@ -24,9 +24,24 @@ public class GameViewModelTests
 
         // Assert: 12 tiles, and the base tile is at its place in pixels
         Assert.Equal(12, viewModel.Tiles.Count);
-        Assert.Contains(
-            viewModel.Tiles,
-            tile => (tile.X == 96) && (tile.Y == 64) && (tile.Type == TileType.HomeBase)
+        Assert.Contains(viewModel.Tiles, tile =>
+            (tile.X == 96) && (tile.Y == 64) && (tile.Type == TileType.HomeBase)
         );
+    }
+
+    [Fact]
+    public void Update_NewEnemyInGame_AddsItsViewModelOnce()
+    {
+        // Arrange
+        var game = SampleGames.Create();
+        var viewModel = new GameViewModel(game, MapLoader.Parse("S##B"), tileSize: 32);
+        game.AddEnemy(SampleEnemies.At());
+
+        // Act: two ticks, the enemy must not be added twice
+        viewModel.Update(0.1);
+        viewModel.Update(0.1);
+
+        // Assert
+        Assert.Single(viewModel.Enemies);
     }
 }
