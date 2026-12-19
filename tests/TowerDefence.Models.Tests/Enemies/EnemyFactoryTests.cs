@@ -50,4 +50,17 @@ public class EnemyFactoryTests
             precision: 6
         );
     }
+
+    [Fact]
+    public void Create_UnknownEnemy_ThrowsArgumentException()
+    {
+        // Arrange: the factory only knows runners
+        var factory = new EnemyFactory(
+            [SampleEnemyStats.Create(name: "runner")],
+            MapLoader.Parse("S#B")
+        );
+
+        // Act + Assert: an enemy kind that has no stats
+        Assert.Throws<ArgumentException>(() => factory.Create("troll"));
+    }
 }

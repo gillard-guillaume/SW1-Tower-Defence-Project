@@ -16,7 +16,10 @@ public class EnemyFactory : IEnemyFactory
 
     public EnemyModel Create(string enemy)
     {
-        EnemyStats stats = _enemyStatsByName[enemy];
+        // An unknown kind gives a clear error instead of a KeyNotFoundException
+        if (!_enemyStatsByName.TryGetValue(enemy, out EnemyStats? stats))
+            throw new ArgumentException($"Unknown enemy kind '{enemy}'", nameof(enemy));
+
         return new(
             speed: stats.Speed,
             route: stats.IsFlying ? _map.FlyingRoute : _map.GroundRoute,
