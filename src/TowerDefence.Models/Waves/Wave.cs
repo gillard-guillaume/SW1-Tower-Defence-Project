@@ -16,6 +16,11 @@ public class Wave
         _spawnedCounts = new int[spawnGroups.Count];
     }
 
+    public bool HasSpawnedAllEnemies =>
+        _spawnGroups
+            .Index()
+            .All(indexedGroup => _spawnedCounts[indexedGroup.Index] >= indexedGroup.Item.Count);
+
     public IReadOnlyList<EnemyModel> Update(double deltaTime)
     {
         _elapsedTime += deltaTime;
