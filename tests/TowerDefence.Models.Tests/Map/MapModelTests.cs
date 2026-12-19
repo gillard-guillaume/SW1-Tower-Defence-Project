@@ -13,6 +13,25 @@ public class MapModelTests
 
         // Assert
         Assert.Equal(new Position(0, 0), map.Spawn);
-        Assert.Equal(new Position(3, 0), map.Base);
+        Assert.Equal(new Position(3, 0), map.HomeBase);
+    }
+
+    [Fact]
+    public void GroundRoute_PathWithCorners_FollowsItFromSpawnToBase()
+    {
+        // Arrange + Act: the path goes right, down twice, then right to the base
+        var map = MapLoader.Parse(
+            """
+            S#..
+            .#..
+            .##B
+            """
+        );
+
+        // Assert: every tile of the path, in walking order
+        Assert.Equal(
+            [new(0, 0), new(1, 0), new(1, 1), new(1, 2), new(2, 2), new(3, 2)],
+            map.GroundRoute
+        );
     }
 }

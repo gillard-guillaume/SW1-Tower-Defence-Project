@@ -8,8 +8,11 @@ public class MapLoaderTests
     [Fact]
     public void Parse_EachLetter_GivesMatchingTile()
     {
-        // Arrange: one row with one letter of each kind
-        var text = "S#.B";
+        // Arrange: a valid map with one letter of each kind
+        var text = """
+            S#B
+            .#.
+            """;
 
         // Act
         var map = MapLoader.Parse(text);
@@ -17,8 +20,8 @@ public class MapLoaderTests
         // Assert: x is the column, y the row
         Assert.Equal(TileType.Spawn, map.GetTileAt(x: 0, y: 0));
         Assert.Equal(TileType.Path, map.GetTileAt(x: 1, y: 0));
-        Assert.Equal(TileType.Buildable, map.GetTileAt(x: 2, y: 0));
-        Assert.Equal(TileType.Base, map.GetTileAt(x: 3, y: 0));
+        Assert.Equal(TileType.HomeBase, map.GetTileAt(x: 2, y: 0));
+        Assert.Equal(TileType.Buildable, map.GetTileAt(x: 0, y: 1));
     }
 
     [Fact]

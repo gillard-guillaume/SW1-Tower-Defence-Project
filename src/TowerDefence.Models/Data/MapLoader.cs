@@ -26,7 +26,7 @@ public static class MapLoader
             '.' => TileType.Buildable,
             '#' => TileType.Path,
             'S' => TileType.Spawn,
-            'B' => TileType.Base,
+            'B' => TileType.HomeBase,
             _ => throw new FormatException($"Unknown map letter '{letter}'"),
         };
 }

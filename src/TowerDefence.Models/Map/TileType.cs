@@ -5,5 +5,5 @@ public enum TileType
     Buildable,
     Path,
     Spawn,
-    Base,
+    HomeBase,
 }
