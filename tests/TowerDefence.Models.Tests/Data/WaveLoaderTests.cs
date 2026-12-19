@@ -1,3 +1,4 @@
+using System.Text.Json;
 using TowerDefence.Models.Data;
 using TowerDefence.Models.Waves;
 
@@ -29,5 +30,17 @@ public class WaveLoaderTests
             [new SpawnGroup(Enemy: "tank", Count: 1, SpawnInterval: 0, StartTime: 3)],
             waves[1].SpawnGroups
         );
+    }
+
+    [Fact]
+    public void Parse_MissingField_ThrowsJsonException()
+    {
+        // Arrange: no startTime
+        var json = """
+            [{ "spawnGroups": [{ "enemy": "runner", "count": 5, "spawnInterval": 1 }] }]
+            """;
+
+        // Act + Assert
+        Assert.Throws<JsonException>(() => WaveLoader.Parse(json));
     }
 }
