@@ -34,4 +34,20 @@ public class MapModelTests
             map.GroundRoute
         );
     }
+
+    [Fact]
+    public void FlyingRoute_AnyPath_GoesStraightFromSpawnToHomeBase()
+    {
+        // Arrange + Act: a winding path that flyers ignore
+        var map = MapLoader.Parse(
+            """
+            S#..
+            .#..
+            .##B
+            """
+        );
+
+        // Assert
+        Assert.Equal([new(0, 0), new(3, 2)], map.FlyingRoute);
+    }
 }

@@ -18,6 +18,8 @@ public class MapModel
 
     public IReadOnlyList<Position> GroundRoute { get; }
 
+    public IReadOnlyList<Position> FlyingRoute => [Spawn, HomeBase];
+
     public TileType GetTileAt(int x, int y) => _tiles[x, y];
 
     // Throws an exception if the map has no tile of this type
@@ -35,7 +37,6 @@ public class MapModel
         throw new ArgumentException($"The map has no {type} tile");
     }
 
-    // Starts on the spawn and steps from tile to tile along the path until the base
     private List<Position> FollowPath()
     {
         List<Position> route = [Spawn];
@@ -53,8 +54,7 @@ public class MapModel
         return route;
     }
 
-    // Picks the next path tile around the current one, skipping the tile we just left
-    // Throws an exception if the path stops before reaching the base
+    // Throws an exception if the path stops before reaching the home base
     private Position FindNextTile(Position current, Position previous)
     {
         foreach (Position neighbour in GetNeighbours(current))
@@ -66,17 +66,23 @@ public class MapModel
         throw new ArgumentException($"The path is broken after {current}");
     }
 
-    private IEnumerable<Position> GetNeighbours(Position tile) =>
-        new Position[]
-        {
+    // The tiles on the right, below, on the left and above, if they are on the map
+    private IEnumerable<Position> GetNeighbours(Position tile)
+    {
+        Position[] around =
+        [
             new(tile.X + 1, tile.Y),
             new(tile.X, tile.Y + 1),
             new(tile.X - 1, tile.Y),
             new(tile.X, tile.Y - 1),
-        }.Where(IsOnMap);
+        ];
+
+        return around.Where(IsOnMap);
+    }
 
     private bool IsOnMap(Position tile) =>
-        tile.X >= 0 && tile.X < _tiles.GetLength(0) && tile.Y >= 0 && tile.Y < _tiles.GetLength(1);
+        (tile.X >= 0 && tile.X < _tiles.GetLength(0))
+        && (tile.Y >= 0 && tile.Y < _tiles.GetLength(1));
 
     private bool IsWalkable(Position tile) =>
         GetTileAt((int)tile.X, (int)tile.Y) is TileType.Path or TileType.HomeBase;
