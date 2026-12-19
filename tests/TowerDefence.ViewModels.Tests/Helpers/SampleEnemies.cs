@@ -2,7 +2,6 @@ using TowerDefence.Models.Enemies;
 
 namespace TowerDefence.ViewModels.Tests.Helpers;
 
-// Ready-made enemies for tests: pass only the values that matter
 public static class SampleEnemies
 {
     // Builds an enemy standing at (x, y), its route heading right along the row
