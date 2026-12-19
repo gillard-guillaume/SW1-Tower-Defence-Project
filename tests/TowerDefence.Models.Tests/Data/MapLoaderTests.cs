@@ -20,4 +20,14 @@ public class MapLoaderTests
         Assert.Equal(TileType.Buildable, map.GetTileAt(x: 2, y: 0));
         Assert.Equal(TileType.Base, map.GetTileAt(x: 3, y: 0));
     }
+
+    [Fact]
+    public void Parse_UnknownLetter_ThrowsFormatException()
+    {
+        // Arrange: X is not a map letter
+        var text = "S#X#B";
+
+        // Act + Assert
+        Assert.Throws<FormatException>(() => MapLoader.Parse(text));
+    }
 }
