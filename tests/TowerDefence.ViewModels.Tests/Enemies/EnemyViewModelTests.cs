@@ -71,4 +71,28 @@ public class EnemyViewModelTests
         // Assert
         Assert.Equal(7, viewModel.Health);
     }
+
+    [Fact]
+    public void Refresh_EnemyDamaged_NotifiesHealthChanged()
+    {
+        // Arrange
+        var enemy = new EnemyModel(
+            speed: 1,
+            route: [new(3, 2), new(9, 2)],
+            isFlying: false,
+            maxHealth: 10,
+            bounty: 0,
+            damageToBase: 1
+        );
+        var viewModel = new EnemyViewModel(enemy, tileSize: 32);
+        var changedProperties = new List<string?>();
+        viewModel.PropertyChanged += (_, e) => changedProperties.Add(e.PropertyName);
+        enemy.TakeDamage(3);
+
+        // Act
+        viewModel.Refresh();
+
+        // Assert
+        Assert.Contains(nameof(EnemyViewModel.Health), changedProperties);
+    }
 }
