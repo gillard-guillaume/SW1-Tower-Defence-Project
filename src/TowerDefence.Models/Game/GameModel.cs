@@ -1,5 +1,6 @@
 using TowerDefence.Models.Enemies;
 using TowerDefence.Models.Towers;
+using TowerDefence.Models.Waves;
 
 namespace TowerDefence.Models.Game;
 
@@ -7,9 +8,12 @@ public class GameModel
 {
     private readonly List<EnemyModel> _enemies = [];
     private readonly List<TowerModel> _towers = [];
+    private readonly IReadOnlyList<Wave> _waves;
+    private int _currentWaveIndex;
 
-    public GameModel(HomeBaseModel homeBase, PlayerModel player)
+    public GameModel(IReadOnlyList<Wave> waves, HomeBaseModel homeBase, PlayerModel player)
     {
+        _waves = waves;
         HomeBase = homeBase;
         Player = player;
     }
@@ -37,6 +41,10 @@ public class GameModel
         // The game is over: nothing moves anymore
         if (State != GameState.Running)
             return;
+
+        // The current wave adds its new enemies first, so they move in the same tick
+        if (_currentWaveIndex < _waves.Count)
+            _enemies.AddRange(_waves[_currentWaveIndex].Update(deltaTime));
 
         // Enemies move first so towers aim at their current positions
         foreach (var enemy in _enemies)

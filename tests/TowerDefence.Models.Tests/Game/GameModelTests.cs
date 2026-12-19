@@ -123,4 +123,17 @@ public class GameModelTests
         // Assert: raised only once
         Assert.Equal(1, gameLostCount);
     }
+
+    [Fact]
+    public void Update_FirstWave_SpawnsItsEnemies()
+    {
+        // Arrange: one wave with one runner at the wave start
+        var game = SampleGames.Create(waves: [SampleWaves.OneEnemy()]);
+
+        // Act
+        game.Update(deltaTime: 0.1);
+
+        // Assert
+        Assert.Single(game.Enemies);
+    }
 }
