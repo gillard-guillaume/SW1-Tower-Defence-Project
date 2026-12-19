@@ -1,10 +1,12 @@
 using TowerDefence.Models.Enemies;
+using TowerDefence.Models.Towers;
 
 namespace TowerDefence.Models.Game;
 
 public class GameModel
 {
     private readonly List<EnemyModel> _enemies = [];
+    private readonly List<TowerModel> _towers = [];
 
     public GameModel(HomeBaseModel homeBase, PlayerModel player)
     {
@@ -16,16 +18,26 @@ public class GameModel
 
     public PlayerModel Player { get; }
 
-    // Read-only view of _enemies, so only GameModel can add or remove enemies
+    // Read-only views of the lists: only GameModel can add or remove enemies and towers
     public IReadOnlyList<EnemyModel> Enemies => _enemies;
+
+    public IReadOnlyList<TowerModel> Towers => _towers;
 
     public void AddEnemy(EnemyModel enemy) => _enemies.Add(enemy);
 
+    public void AddTower(TowerModel tower) => _towers.Add(tower);
+
     public void Update(double deltaTime)
     {
+        // Enemies move first so towers aim at their current positions
         foreach (var enemy in _enemies)
         {
             enemy.Move(deltaTime);
+        }
+
+        foreach (var tower in _towers)
+        {
+            tower.Update(deltaTime, _enemies);
         }
     }
 }

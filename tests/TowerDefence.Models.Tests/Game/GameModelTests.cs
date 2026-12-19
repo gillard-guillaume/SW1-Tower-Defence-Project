@@ -1,25 +1,39 @@
-using TowerDefence.Models.Enemies;
-using TowerDefence.Models.Map;
 using TowerDefence.Models.Tests.Helpers;
+using TowerDefence.Models.Towers.AttackEffects;
 
 namespace TowerDefence.Models.Tests.Game;
 
 public class GameModelTests
 {
     [Fact]
-    public void Update_MovesEnemies()
+    public void Update_EnemyOnRoute_MovesEnemy()
     {
-        var enemy = new EnemyModel(
-            speed: 1,
-            route: [new Position(0, 0), new Position(10, 0)],
-            isFlying: false,
-            maxHealth: 10
-        );
+        // Arrange: route of 10 tiles, speed 1 tile per second
+        var enemy = SampleEnemies.OnRoute(route: [new(0, 0), new(10, 0)], speed: 1);
         var game = SampleGames.Create();
         game.AddEnemy(enemy);
 
-        game.Update(2);
+        // Act: 2 seconds pass
+        game.Update(deltaTime: 2);
 
+        // Assert: 10 - 2 = 8 tiles left
         Assert.Equal(8, enemy.RemainingDistance);
+    }
+
+    [Fact]
+    public void Update_EnemyInTowerRange_TowerDamagesEnemy()
+    {
+        // Arrange: tower at (0, 0) with range 3 and 4 damage, enemy 2 tiles away
+        var tower = SampleTowers.AtOrigin(range: 3, effect: new DamageEffect(damage: 4));
+        var enemy = SampleEnemies.At(x: 2, maxHealth: 10);
+        var game = SampleGames.Create();
+        game.AddEnemy(enemy);
+        game.AddTower(tower);
+
+        // Act
+        game.Update(deltaTime: 0.1);
+
+        // Assert: 10 - 4 = 6
+        Assert.Equal(6, enemy.Health);
     }
 }
