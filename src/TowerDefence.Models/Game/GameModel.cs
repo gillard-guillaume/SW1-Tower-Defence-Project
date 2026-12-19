@@ -1,52 +1,31 @@
 using TowerDefence.Models.Enemies;
-using TowerDefence.Models.Towers;
 
 namespace TowerDefence.Models.Game;
 
-public enum GameState
-{
-    Running,
-    Won,
-    Lost,
-}
-
 public class GameModel
 {
-    private readonly List<TowerModel> _towers = new();
-    private readonly List<EnemyModel> _enemies = new();
+    private readonly List<EnemyModel> _enemies = [];
 
-    public PlayerModel Player { get; }
-    public MapModel Map { get; }
-    public GameState GameState { get; private set; }
-    public HomeBaseModel Base { get; }
-
-    public IReadOnlyCollection<TowerModel> Towers => _towers.AsReadOnly();
-
-    public IReadOnlyCollection<EnemyModel> Enemies => _enemies.AsReadOnly();
-
-    public GameModel(PlayerModel player, MapModel map, HomeBaseModel gameBase)
+    public GameModel(HomeBaseModel homeBase, PlayerModel player)
     {
-        ArgumentNullException.ThrowIfNull(player);
-        ArgumentNullException.ThrowIfNull(map);
-        ArgumentNullException.ThrowIfNull(gameBase);
-
+        HomeBase = homeBase;
         Player = player;
-        Map = map;
-        Base = gameBase;
-        GameState = GameState.Running;
     }
 
-    public bool TryBuildTower(TowerModel tower, int cost)
-    {
-        ArgumentNullException.ThrowIfNull(tower);
-        if (GameState != GameState.Running)
-            throw new AccessViolationException("Cannot build Tower when not in a Game");
+    public HomeBaseModel HomeBase { get; }
 
-        if (Player.TrySpendGold(cost))
+    public PlayerModel Player { get; }
+
+    // Read-only view of _enemies, so only GameModel can add or remove enemies
+    public IReadOnlyList<EnemyModel> Enemies => _enemies;
+
+    public void AddEnemy(EnemyModel enemy) => _enemies.Add(enemy);
+
+    public void Update(double deltaTime)
+    {
+        foreach (var enemy in _enemies)
         {
-            _towers.Add(tower);
-            return true;
+            enemy.Move(deltaTime);
         }
-        return false;
     }
 }
