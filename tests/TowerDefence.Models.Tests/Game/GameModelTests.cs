@@ -1,3 +1,4 @@
+using TowerDefence.Models.Game;
 using TowerDefence.Models.Tests.Helpers;
 using TowerDefence.Models.Towers.AttackEffects;
 
@@ -88,15 +89,15 @@ public class GameModelTests
     }
 
     [Fact]
-    public void Update_BaseDestroyed_RaisesGameLost()
+    public void Update_BaseDestroyed_RaisesStateChangedToLost()
     {
         // Arrange: enemy deals 10 damage to a base with 10 health
         var enemy = SampleEnemies.OnRoute(route: [new(0, 0), new(1, 0)], damageToBase: 10);
         var game = SampleGames.Create(baseHealth: 10);
         game.AddEnemy(enemy);
         var gameLost = false;
-        // Subscribe a function that runs only when GameModel invokes GameLost
-        game.GameLost += (_, _) => gameLost = true;
+        // Subscribe a function that runs only when GameModel invokes StateChanged
+        game.StateChanged += (_, state) => gameLost = (state == GameState.Lost);
 
         // Act
         game.Update(deltaTime: 2);
@@ -106,22 +107,22 @@ public class GameModelTests
     }
 
     [Fact]
-    public void Update_AfterGameLost_DoesNotRaiseGameLostAgain()
+    public void Update_AfterGameLost_DoesNotRaiseStateChangedAgain()
     {
         // Arrange: base destroyed on the first update
         var enemy = SampleEnemies.OnRoute(route: [new(0, 0), new(1, 0)], damageToBase: 10);
         var game = SampleGames.Create(baseHealth: 10);
         game.AddEnemy(enemy);
-        var gameLostCount = 0;
-        // Subscribe a function that counts each time GameModel invokes GameLost
-        game.GameLost += (_, _) => gameLostCount++;
+        var stateChangedCount = 0;
+        // Subscribe a function that counts each time GameModel invokes StateChanged
+        game.StateChanged += (_, _) => stateChangedCount++;
 
         // Act: two ticks
         game.Update(deltaTime: 2);
         game.Update(deltaTime: 2);
 
         // Assert: raised only once
-        Assert.Equal(1, gameLostCount);
+        Assert.Equal(1, stateChangedCount);
     }
 
     [Fact]

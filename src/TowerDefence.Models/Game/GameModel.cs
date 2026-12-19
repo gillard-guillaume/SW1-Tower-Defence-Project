@@ -18,13 +18,13 @@ public class GameModel
         Player = player;
     }
 
-    // Observer: subscribers (the ViewModel) get notified when the base is destroyed, only GameModel can raise it
-    // Not a Properties !
-    public event EventHandler? GameLost;
+    // Observer: subscribers (the ViewModel) get notified when the game is won or lost, only GameModel can raise it
+    public event EventHandler<GameState>? StateChanged;
 
     public HomeBaseModel HomeBase { get; }
 
     public PlayerModel Player { get; }
+
     public GameState State { get; private set; } = GameState.Running;
 
     // Read-only views of the lists: only GameModel can add or remove enemies and towers
@@ -68,7 +68,7 @@ public class GameModel
         {
             State = GameState.Lost;
             // Notify every subscriber, ?. skips it when nobody subscribed
-            GameLost?.Invoke(this, EventArgs.Empty);
+            StateChanged?.Invoke(this, GameState.Lost);
             return;
         }
 
