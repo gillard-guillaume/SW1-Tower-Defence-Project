@@ -7,5 +7,6 @@
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/TowerDefence.Models.Tests/TowerDefence.Models.Tests.csproj" />
+    <Project Path="tests/TowerDefence.ViewModels.Tests/TowerDefence.ViewModels.Tests.csproj" />
   </Folder>
 </Solution>
