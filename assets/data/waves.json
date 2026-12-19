@@ -1,0 +1,19 @@
+[
+  {
+    "spawnGroups": [
+      { "enemy": "runner", "count": 5, "spawnInterval": 1, "startTime": 0 }
+    ]
+  },
+  {
+    "spawnGroups": [
+      { "enemy": "runner", "count": 5, "spawnInterval": 1, "startTime": 0 },
+      { "enemy": "tank", "count": 1, "spawnInterval": 0, "startTime": 3 }
+    ]
+  },
+  {
+    "spawnGroups": [
+      { "enemy": "tank", "count": 2, "spawnInterval": 2, "startTime": 0 },
+      { "enemy": "flyer", "count": 3, "spawnInterval": 1, "startTime": 2 }
+    ]
+  }
+]

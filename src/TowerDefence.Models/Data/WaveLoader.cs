@@ -5,8 +5,8 @@ namespace TowerDefence.Models.Data;
 
 public static class WaveLoader
 {
-    // Turns the JSON text into the waves, each wave being a list of spawn groups
-    public static IReadOnlyList<IReadOnlyList<SpawnGroup>> Parse(string json) =>
-        JsonSerializer.Deserialize<List<List<SpawnGroup>>>(json, JsonOptions.Strict)
+    // Turns the JSON text into the settings of each wave
+    public static IReadOnlyList<WaveSettings> Parse(string json) =>
+        JsonSerializer.Deserialize<List<WaveSettings>>(json, JsonOptions.Strict)
         ?? throw new FormatException("The waves file is empty");
 }
