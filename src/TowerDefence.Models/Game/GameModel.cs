@@ -40,6 +40,11 @@ public class GameModel
             tower.Update(deltaTime, _enemies);
         }
 
+        // Pay bounties before removing the dead, a foreach so EarnGold is not called with a Sum of 0 every tick
+        foreach (var enemy in _enemies.Where(enemy => enemy.IsDead))
+        {
+            Player.EarnGold(enemy.Bounty);
+        }
         _enemies.RemoveAll(enemy => enemy.IsDead);
     }
 }

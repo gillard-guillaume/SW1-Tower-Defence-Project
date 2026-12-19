@@ -53,4 +53,21 @@ public class GameModelTests
         // Assert
         Assert.Empty(game.Enemies);
     }
+
+    [Fact]
+    public void Update_EnemyKilled_PlayerEarnsBounty()
+    {
+        // Arrange: tower kills the enemy in one shot, enemy is worth 5 gold
+        var tower = SampleTowers.AtOrigin(range: 3, effect: new DamageEffect(damage: 4));
+        var enemy = SampleEnemies.At(x: 2, maxHealth: 4, bounty: 5);
+        var game = SampleGames.Create(startingGold: 0);
+        game.AddEnemy(enemy);
+        game.AddTower(tower);
+
+        // Act
+        game.Update(deltaTime: 0.1);
+
+        // Assert
+        Assert.Equal(5, game.Player.Gold);
+    }
 }
