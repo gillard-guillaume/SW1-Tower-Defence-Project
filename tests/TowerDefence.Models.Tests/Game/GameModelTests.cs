@@ -95,6 +95,7 @@ public class GameModelTests
         var game = SampleGames.Create(baseHealth: 10);
         game.AddEnemy(enemy);
         var gameLost = false;
+        // Subscribe a function that runs only when GameModel invokes GameLost
         game.GameLost += (_, _) => gameLost = true;
 
         // Act
@@ -102,5 +103,24 @@ public class GameModelTests
 
         // Assert
         Assert.True(gameLost);
+    }
+
+    [Fact]
+    public void Update_AfterGameLost_DoesNotRaiseGameLostAgain()
+    {
+        // Arrange: base destroyed on the first update
+        var enemy = SampleEnemies.OnRoute(route: [new(0, 0), new(1, 0)], damageToBase: 10);
+        var game = SampleGames.Create(baseHealth: 10);
+        game.AddEnemy(enemy);
+        var gameLostCount = 0;
+        // Subscribe a function that counts each time GameModel invokes GameLost
+        game.GameLost += (_, _) => gameLostCount++;
+
+        // Act: two ticks
+        game.Update(deltaTime: 2);
+        game.Update(deltaTime: 2);
+
+        // Assert: raised only once
+        Assert.Equal(1, gameLostCount);
     }
 }

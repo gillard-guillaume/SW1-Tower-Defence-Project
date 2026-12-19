@@ -15,11 +15,13 @@ public class GameModel
     }
 
     // Observer: subscribers (the ViewModel) get notified when the base is destroyed, only GameModel can raise it
+    // Not a Properties !
     public event EventHandler? GameLost;
 
     public HomeBaseModel HomeBase { get; }
 
     public PlayerModel Player { get; }
+    public GameState State { get; private set; } = GameState.Running;
 
     // Read-only views of the lists: only GameModel can add or remove enemies and towers
     public IReadOnlyList<EnemyModel> Enemies => _enemies;
@@ -32,6 +34,10 @@ public class GameModel
 
     public void Update(double deltaTime)
     {
+        // The game is over: nothing moves anymore
+        if (State != GameState.Running)
+            return;
+
         // Enemies move first so towers aim at their current positions
         foreach (var enemy in _enemies)
         {
@@ -48,6 +54,7 @@ public class GameModel
         // The game is over: stop this tick so towers do not shoot and no gold is earned after the loss
         if (HomeBase.IsDestroyed)
         {
+            State = GameState.Lost;
             // Notify every subscriber, ?. skips it when nobody subscribed
             GameLost?.Invoke(this, EventArgs.Empty);
             return;
