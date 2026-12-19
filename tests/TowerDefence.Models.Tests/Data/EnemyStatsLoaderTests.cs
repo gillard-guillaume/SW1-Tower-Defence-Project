@@ -1,3 +1,4 @@
+using System.Text.Json;
 using TowerDefence.Models.Data;
 using TowerDefence.Models.Enemies;
 
@@ -30,5 +31,17 @@ public class EnemyStatsLoaderTests
             ],
             stats
         );
+    }
+
+    [Fact]
+    public void Parse_MissingField_ThrowsJsonException()
+    {
+        // Arrange: no speed
+        var json = """
+            [{ "name": "tank", "maxHealth": 30, "bounty": 10, "damageToBase": 5, "isFlying": false }]
+            """;
+
+        // Act + Assert
+        Assert.Throws<JsonException>(() => EnemyStatsLoader.Parse(json));
     }
 }
