@@ -20,6 +20,11 @@ public class MapModel
 
     public IReadOnlyList<Position> FlyingRoute => [Spawn, HomeBase];
 
+    // The tiles are stored as [x, y]: dimension 0 is the columns, dimension 1 the rows
+    public int Width => _tiles.GetLength(0);
+
+    public int Height => _tiles.GetLength(1);
+
     public TileType GetTileAt(int x, int y) => _tiles[x, y];
 
     // Throws an exception if the map has no tile of this type

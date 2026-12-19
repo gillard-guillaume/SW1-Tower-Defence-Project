@@ -50,4 +50,21 @@ public class MapModelTests
         // Assert
         Assert.Equal([new(0, 0), new(3, 2)], map.FlyingRoute);
     }
+
+    [Fact]
+    public void Size_ThreeRowsOfFourTiles_IsFourWideAndThreeHigh()
+    {
+        // Arrange + Act
+        var map = MapLoader.Parse(
+            """
+            S#..
+            .#..
+            .##B
+            """
+        );
+
+        // Assert
+        Assert.Equal(4, map.Width);
+        Assert.Equal(3, map.Height);
+    }
 }
