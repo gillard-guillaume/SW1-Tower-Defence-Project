@@ -16,6 +16,7 @@ public class EnemyViewModel : ViewModelBase
     public double X => _enemy.Position.X * _tileSize;
 
     public double Y => _enemy.Position.Y * _tileSize;
+    public int Health => _enemy.Health;
 
     // Tells the view to read X and Y again after the enemy moved
     public void Refresh()

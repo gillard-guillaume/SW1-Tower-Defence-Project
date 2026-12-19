@@ -50,4 +50,25 @@ public class EnemyViewModelTests
         Assert.Contains(nameof(EnemyViewModel.X), changedProperties);
         Assert.Contains(nameof(EnemyViewModel.Y), changedProperties);
     }
+
+    [Fact]
+    public void Health_EnemyDamaged_ReturnsEnemyHealth()
+    {
+        // Arrange
+        var enemy = new EnemyModel(
+            speed: 1,
+            route: [new(3, 2), new(9, 2)],
+            isFlying: false,
+            maxHealth: 10,
+            bounty: 0,
+            damageToBase: 1
+        );
+        var viewModel = new EnemyViewModel(enemy, tileSize: 32);
+
+        // Act
+        enemy.TakeDamage(3);
+
+        // Assert
+        Assert.Equal(7, viewModel.Health);
+    }
 }
