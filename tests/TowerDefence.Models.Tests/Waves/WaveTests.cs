@@ -87,4 +87,23 @@ public class WaveTests
         Assert.Single(third);
         Assert.Empty(fourth);
     }
+
+    [Fact]
+    public void Update_SeveralEnemiesDueInOneTick_SpawnsThemAll()
+    {
+        // Arrange: 3 runners with no interval, all due at the wave start
+        var wave = new Wave(
+            spawnGroups:
+            [
+                new SpawnGroup(Enemy: "runner", Count: 3, SpawnInterval: 0, StartTime: 0),
+            ],
+            enemyFactory: new SampleEnemyFactory()
+        );
+
+        // Act
+        var spawned = wave.Update(deltaTime: 1);
+
+        // Assert
+        Assert.Equal(3, spawned.Count);
+    }
 }

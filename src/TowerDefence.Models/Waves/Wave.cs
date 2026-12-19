@@ -23,12 +23,7 @@ public class Wave
         List<EnemyModel> toSpawn = [];
         foreach (var (groupIndex, group) in _spawnGroups.Index())
         {
-            if (_spawnedCounts[groupIndex] >= group.Count)
-                continue;
-
-            double nextEnemySpawnTime =
-                group.StartTime + _spawnedCounts[groupIndex] * group.SpawnInterval;
-            if (_elapsedTime >= nextEnemySpawnTime)
+            while (IsNextEnemyDue(groupIndex, group))
             {
                 toSpawn.Add(_enemyFactory.Create(group.Enemy));
                 _spawnedCounts[groupIndex]++;
@@ -36,5 +31,15 @@ public class Wave
         }
 
         return toSpawn;
+    }
+
+    private bool IsNextEnemyDue(int groupIndex, SpawnGroup group)
+    {
+        if (_spawnedCounts[groupIndex] >= group.Count)
+            return false;
+
+        double nextEnemySpawnTime =
+            group.StartTime + _spawnedCounts[groupIndex] * group.SpawnInterval;
+        return _elapsedTime >= nextEnemySpawnTime;
     }
 }
