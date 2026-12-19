@@ -11,6 +11,16 @@ public class Wave
 
     public Wave(IReadOnlyList<SpawnGroup> spawnGroups, IEnemyFactory enemyFactory)
     {
+        ArgumentNullException.ThrowIfNull(spawnGroups);
+        ArgumentNullException.ThrowIfNull(enemyFactory);
+        foreach (var group in spawnGroups)
+        {
+            ArgumentException.ThrowIfNullOrWhiteSpace(group.Enemy);
+            ArgumentOutOfRangeException.ThrowIfNegativeOrZero(group.Count);
+            ArgumentOutOfRangeException.ThrowIfNegative(group.SpawnInterval);
+            ArgumentOutOfRangeException.ThrowIfNegative(group.StartTime);
+        }
+
         _spawnGroups = spawnGroups;
         _enemyFactory = enemyFactory;
         _spawnedCounts = new int[spawnGroups.Count];
