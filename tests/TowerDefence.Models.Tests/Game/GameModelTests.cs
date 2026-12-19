@@ -154,4 +154,23 @@ public class GameModelTests
         // Assert: the runner of the second wave is in the game
         Assert.Single(game.Enemies);
     }
+
+    [Fact]
+    public void Update_LastWaveCleared_RaisesStateChangedToWon()
+    {
+        // Arrange: one wave of one runner, killed and removed
+        var game = SampleGames.Create(waves: [SampleWaves.OneEnemy()]);
+        var gameWon = false;
+        // Subscribe a function that runs only when GameModel invokes StateChanged
+        game.StateChanged += (_, state) => gameWon = (state == GameState.Won);
+        game.Update(deltaTime: 0.1);
+        game.Enemies[0].TakeDamage(100);
+        game.Update(deltaTime: 0.1);
+
+        // Act: the next tick sees that the last wave is cleared
+        game.Update(deltaTime: 0.1);
+
+        // Assert
+        Assert.True(gameWon);
+    }
 }
