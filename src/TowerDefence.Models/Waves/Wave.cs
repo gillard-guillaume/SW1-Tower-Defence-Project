@@ -21,13 +21,17 @@ public class Wave
         _elapsedTime += deltaTime;
 
         List<EnemyModel> toSpawn = [];
-        for (int i = 0; i < _spawnGroups.Count; i++)
+        foreach (var (groupIndex, group) in _spawnGroups.Index())
         {
-            // Spawn the group only once
-            if (_spawnedCounts[i] == 0 && _elapsedTime >= _spawnGroups[i].StartTime)
+            if (_spawnedCounts[groupIndex] >= group.Count)
+                continue;
+
+            double nextEnemySpawnTime =
+                group.StartTime + _spawnedCounts[groupIndex] * group.SpawnInterval;
+            if (_elapsedTime >= nextEnemySpawnTime)
             {
-                toSpawn.Add(_enemyFactory.Create(_spawnGroups[i].Enemy));
-                _spawnedCounts[i]++;
+                toSpawn.Add(_enemyFactory.Create(group.Enemy));
+                _spawnedCounts[groupIndex]++;
             }
         }
 

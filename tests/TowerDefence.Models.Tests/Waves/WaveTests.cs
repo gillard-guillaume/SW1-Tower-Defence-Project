@@ -62,4 +62,29 @@ public class WaveTests
         // Assert
         Assert.Empty(spawned);
     }
+
+    [Fact]
+    public void Update_GroupOfThree_SpawnsOneEnemyPerInterval()
+    {
+        // Arrange: 3 runners, one every second, from the wave start
+        var wave = new Wave(
+            spawnGroups:
+            [
+                new SpawnGroup(Enemy: "runner", Count: 3, SpawnInterval: 1, StartTime: 0),
+            ],
+            enemyFactory: new SampleEnemyFactory()
+        );
+
+        // Act: ticks at 0.5 s, 1.5 s, 2.5 s and 3.5 s
+        var first = wave.Update(deltaTime: 0.5);
+        var second = wave.Update(deltaTime: 1);
+        var third = wave.Update(deltaTime: 1);
+        var fourth = wave.Update(deltaTime: 1);
+
+        // Assert: one enemy per tick, then nothing once the 3 are out
+        Assert.Single(first);
+        Assert.Single(second);
+        Assert.Single(third);
+        Assert.Empty(fourth);
+    }
 }
