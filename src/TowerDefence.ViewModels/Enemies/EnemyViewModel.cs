@@ -16,4 +16,11 @@ public class EnemyViewModel : ViewModelBase
     public double X => _enemy.Position.X * _tileSize;
 
     public double Y => _enemy.Position.Y * _tileSize;
+
+    // Tells the view to read X and Y again after the enemy moved
+    public void Refresh()
+    {
+        OnPropertyChanged(nameof(X));
+        OnPropertyChanged(nameof(Y));
+    }
 }

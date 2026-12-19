@@ -25,4 +25,29 @@ public class EnemyViewModelTests
         Assert.Equal(96, viewModel.X);
         Assert.Equal(64, viewModel.Y);
     }
+
+    [Fact]
+    public void Refresh_EnemyMoved_NotifiesPositionChanged()
+    {
+        // Arrange: enemy on tile (3, 2), tiles of 32 pixels
+        var enemy = new EnemyModel(
+            speed: 1,
+            route: [new(3, 2), new(9, 2)],
+            isFlying: false,
+            maxHealth: 10,
+            bounty: 0,
+            damageToBase: 1
+        );
+        var viewModel = new EnemyViewModel(enemy, tileSize: 32);
+        var changedProperties = new List<string?>();
+        viewModel.PropertyChanged += (_, e) => changedProperties.Add(e.PropertyName);
+        enemy.Move(1);
+
+        // Act
+        viewModel.Refresh();
+
+        // Assert
+        Assert.Contains(nameof(EnemyViewModel.X), changedProperties);
+        Assert.Contains(nameof(EnemyViewModel.Y), changedProperties);
+    }
 }
