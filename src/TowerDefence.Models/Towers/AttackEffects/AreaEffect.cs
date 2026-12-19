@@ -10,6 +10,9 @@ public class AreaEffect : IAttackEffect
 
     public AreaEffect(IAttackEffect wrappedEffect, double radius)
     {
+        ArgumentNullException.ThrowIfNull(wrappedEffect);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(radius);
+
         _wrappedEffect = wrappedEffect;
         _radius = radius;
     }

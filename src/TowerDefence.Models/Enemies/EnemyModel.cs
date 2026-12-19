@@ -21,6 +21,12 @@ public class EnemyModel
         int damageToBase
     )
     {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(speed);
+        ArgumentNullException.ThrowIfNull(route);
+        ArgumentOutOfRangeException.ThrowIfLessThan(route.Count, 2);
+        ArgumentOutOfRangeException.ThrowIfNegative(bounty);
+        ArgumentOutOfRangeException.ThrowIfNegative(damageToBase);
+
         _speed = speed;
         _route = route;
         _healthPoints = new HealthPoints(maxHealth);

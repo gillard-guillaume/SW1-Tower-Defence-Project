@@ -9,6 +9,8 @@ public class DamageEffect : IAttackEffect
 
     public DamageEffect(int damage)
     {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(damage);
+
         _damage = damage;
     }
 

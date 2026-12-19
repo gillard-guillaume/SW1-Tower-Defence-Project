@@ -23,6 +23,7 @@ public class TowerModel
         Position position
     )
     {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(range);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(fireRate);
         ArgumentNullException.ThrowIfNull(targeting);
         ArgumentNullException.ThrowIfNull(effect);
