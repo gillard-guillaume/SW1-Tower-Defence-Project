@@ -86,4 +86,21 @@ public class GameModelTests
         Assert.Equal(7, game.HomeBase.Health);
         Assert.Empty(game.Enemies);
     }
+
+    [Fact]
+    public void Update_BaseDestroyed_RaisesGameLost()
+    {
+        // Arrange: enemy deals 10 damage to a base with 10 health
+        var enemy = SampleEnemies.OnRoute(route: [new(0, 0), new(1, 0)], damageToBase: 10);
+        var game = SampleGames.Create(baseHealth: 10);
+        game.AddEnemy(enemy);
+        var gameLost = false;
+        game.GameLost += (_, _) => gameLost = true;
+
+        // Act
+        game.Update(deltaTime: 2);
+
+        // Assert
+        Assert.True(gameLost);
+    }
 }

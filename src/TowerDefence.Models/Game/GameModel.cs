@@ -14,6 +14,9 @@ public class GameModel
         Player = player;
     }
 
+    // Observer: subscribers (the ViewModel) get notified when the base is destroyed, only GameModel can raise it
+    public event EventHandler? GameLost;
+
     public HomeBaseModel HomeBase { get; }
 
     public PlayerModel Player { get; }
@@ -41,6 +44,14 @@ public class GameModel
             HomeBase.TakeDamage(enemy.DamageToBase);
         }
         _enemies.RemoveAll(enemy => enemy.HasReachedBase);
+
+        // The game is over: stop this tick so towers do not shoot and no gold is earned after the loss
+        if (HomeBase.IsDestroyed)
+        {
+            // Notify every subscriber, ?. skips it when nobody subscribed
+            GameLost?.Invoke(this, EventArgs.Empty);
+            return;
+        }
 
         foreach (var tower in _towers)
         {
