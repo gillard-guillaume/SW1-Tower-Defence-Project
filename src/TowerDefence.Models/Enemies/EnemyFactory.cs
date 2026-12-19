@@ -19,7 +19,7 @@ public class EnemyFactory : IEnemyFactory
         EnemyStats stats = _enemyStatsByName[enemy];
         return new(
             speed: stats.Speed,
-            route: _map.GroundRoute,
+            route: stats.IsFlying ? _map.FlyingRoute : _map.GroundRoute,
             isFlying: stats.IsFlying,
             maxHealth: stats.MaxHealth,
             bounty: stats.Bounty,
