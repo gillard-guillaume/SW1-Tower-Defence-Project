@@ -1,5 +1,6 @@
 using TowerDefence.Models.Enemies;
 using TowerDefence.Models.Towers;
+using TowerDefence.Models.Waves;
 
 namespace TowerDefence.Models.Game;
 
@@ -7,26 +8,40 @@ public class GameModel
 {
     private readonly List<EnemyModel> _enemies = [];
     private readonly List<TowerModel> _towers = [];
+    private readonly IReadOnlyList<Wave> _waves;
+    private int _currentWaveIndex;
 
-    public GameModel(HomeBaseModel homeBase, PlayerModel player)
+    public GameModel(IReadOnlyList<Wave> waves, HomeBaseModel homeBase, PlayerModel player)
     {
+        _waves = waves;
         HomeBase = homeBase;
         Player = player;
     }
 
-    // Observer: subscribers (the ViewModel) get notified when the base is destroyed, only GameModel can raise it
-    // Not a Properties !
-    public event EventHandler? GameLost;
+    // Observer: subscribers (the ViewModel) get notified when the game is won or lost, only GameModel can raise it
+    public event EventHandler<GameState>? StateChanged;
 
     public HomeBaseModel HomeBase { get; }
 
     public PlayerModel Player { get; }
-    public GameState State { get; private set; } = GameState.Running;
+
+    public GameState State =>
+        HomeBase.IsDestroyed
+            ? GameState.Lost
+            : (AllWavesCleared ? GameState.Won : GameState.Running);
 
     // Read-only views of the lists: only GameModel can add or remove enemies and towers
     public IReadOnlyList<EnemyModel> Enemies => _enemies;
 
     public IReadOnlyList<TowerModel> Towers => _towers;
+
+    // The index only passes the last wave once no enemy is left, a game without waves cannot be won
+    private bool AllWavesCleared => _waves.Count > 0 && _currentWaveIndex >= _waves.Count;
+
+    private bool CanStartNextWave =>
+        (_currentWaveIndex < _waves.Count)
+        && _waves[_currentWaveIndex].HasSpawnedAllEnemies
+        && (_enemies.Count == 0);
 
     public void AddEnemy(EnemyModel enemy) => _enemies.Add(enemy);
 
@@ -38,7 +53,22 @@ public class GameModel
         if (State != GameState.Running)
             return;
 
-        // Enemies move first so towers aim at their current positions
+        // The next wave starts once the current one has spawned all its enemies and none is left in the game
+        if (CanStartNextWave)
+            _currentWaveIndex++;
+
+        // Every wave is cleared: stop this tick
+        if (State == GameState.Won)
+        {
+            StateChanged?.Invoke(this, State);
+            return;
+        }
+
+        // The current wave adds its new enemies first, so they move in the same tick
+        if (_currentWaveIndex < _waves.Count)
+            _enemies.AddRange(_waves[_currentWaveIndex].Update(deltaTime));
+
+        // Enemies move before towers shoot, so towers aim at their current positions
         foreach (var enemy in _enemies)
         {
             enemy.Move(deltaTime);
@@ -52,11 +82,10 @@ public class GameModel
         _enemies.RemoveAll(enemy => enemy.HasReachedBase);
 
         // The game is over: stop this tick so towers do not shoot and no gold is earned after the loss
-        if (HomeBase.IsDestroyed)
+        if (State == GameState.Lost)
         {
-            State = GameState.Lost;
             // Notify every subscriber, ?. skips it when nobody subscribed
-            GameLost?.Invoke(this, EventArgs.Empty);
+            StateChanged?.Invoke(this, State);
             return;
         }
 

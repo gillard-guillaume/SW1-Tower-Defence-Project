@@ -1,3 +1,4 @@
+using TowerDefence.Models.Game;
 using TowerDefence.Models.Tests.Helpers;
 using TowerDefence.Models.Towers.AttackEffects;
 
@@ -88,15 +89,15 @@ public class GameModelTests
     }
 
     [Fact]
-    public void Update_BaseDestroyed_RaisesGameLost()
+    public void Update_BaseDestroyed_RaisesStateChangedToLost()
     {
         // Arrange: enemy deals 10 damage to a base with 10 health
         var enemy = SampleEnemies.OnRoute(route: [new(0, 0), new(1, 0)], damageToBase: 10);
         var game = SampleGames.Create(baseHealth: 10);
         game.AddEnemy(enemy);
         var gameLost = false;
-        // Subscribe a function that runs only when GameModel invokes GameLost
-        game.GameLost += (_, _) => gameLost = true;
+        // Subscribe a function that runs only when GameModel invokes StateChanged
+        game.StateChanged += (_, state) => gameLost = (state == GameState.Lost);
 
         // Act
         game.Update(deltaTime: 2);
@@ -106,21 +107,70 @@ public class GameModelTests
     }
 
     [Fact]
-    public void Update_AfterGameLost_DoesNotRaiseGameLostAgain()
+    public void Update_AfterGameLost_DoesNotRaiseStateChangedAgain()
     {
         // Arrange: base destroyed on the first update
         var enemy = SampleEnemies.OnRoute(route: [new(0, 0), new(1, 0)], damageToBase: 10);
         var game = SampleGames.Create(baseHealth: 10);
         game.AddEnemy(enemy);
-        var gameLostCount = 0;
-        // Subscribe a function that counts each time GameModel invokes GameLost
-        game.GameLost += (_, _) => gameLostCount++;
+        var stateChangedCount = 0;
+        // Subscribe a function that counts each time GameModel invokes StateChanged
+        game.StateChanged += (_, _) => stateChangedCount++;
 
         // Act: two ticks
         game.Update(deltaTime: 2);
         game.Update(deltaTime: 2);
 
         // Assert: raised only once
-        Assert.Equal(1, gameLostCount);
+        Assert.Equal(1, stateChangedCount);
+    }
+
+    [Fact]
+    public void Update_FirstWave_SpawnsItsEnemies()
+    {
+        // Arrange: one wave with one runner at the wave start
+        var game = SampleGames.Create(waves: [SampleWaves.OneEnemy()]);
+
+        // Act
+        game.Update(deltaTime: 0.1);
+
+        // Assert
+        Assert.Single(game.Enemies);
+    }
+
+    [Fact]
+    public void Update_FirstWaveCleared_StartsNextWave()
+    {
+        // Arrange: two waves of one runner each, the first runner is killed and removed
+        var game = SampleGames.Create(waves: [SampleWaves.OneEnemy(), SampleWaves.OneEnemy()]);
+        game.Update(deltaTime: 0.1);
+        game.Enemies[0].TakeDamage(100);
+        game.Update(deltaTime: 0.1);
+        Assert.Empty(game.Enemies);
+
+        // Act: the next tick starts the second wave
+        game.Update(deltaTime: 0.1);
+
+        // Assert: the runner of the second wave is in the game
+        Assert.Single(game.Enemies);
+    }
+
+    [Fact]
+    public void Update_LastWaveCleared_RaisesStateChangedToWon()
+    {
+        // Arrange: one wave of one runner, killed and removed
+        var game = SampleGames.Create(waves: [SampleWaves.OneEnemy()]);
+        var gameWon = false;
+        // Subscribe a function that runs only when GameModel invokes StateChanged
+        game.StateChanged += (_, state) => gameWon = (state == GameState.Won);
+        game.Update(deltaTime: 0.1);
+        game.Enemies[0].TakeDamage(100);
+        game.Update(deltaTime: 0.1);
+
+        // Act: the next tick sees that the last wave is cleared
+        game.Update(deltaTime: 0.1);
+
+        // Assert
+        Assert.True(gameWon);
     }
 }
