@@ -136,4 +136,21 @@ public class GameModelTests
         // Assert
         Assert.Single(game.Enemies);
     }
+
+    [Fact]
+    public void Update_FirstWaveCleared_StartsNextWave()
+    {
+        // Arrange: two waves of one runner each, the first runner is killed and removed
+        var game = SampleGames.Create(waves: [SampleWaves.OneEnemy(), SampleWaves.OneEnemy()]);
+        game.Update(deltaTime: 0.1);
+        game.Enemies[0].TakeDamage(100);
+        game.Update(deltaTime: 0.1);
+        Assert.Empty(game.Enemies);
+
+        // Act: the next tick starts the second wave
+        game.Update(deltaTime: 0.1);
+
+        // Assert: the runner of the second wave is in the game
+        Assert.Single(game.Enemies);
+    }
 }

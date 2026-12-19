@@ -42,6 +42,10 @@ public class GameModel
         if (State != GameState.Running)
             return;
 
+        // The next wave starts once the current one has spawned all its enemies and none is left in the game
+        if (CanStartNextWave())
+            _currentWaveIndex++;
+
         // The current wave adds its new enemies first, so they move in the same tick
         if (_currentWaveIndex < _waves.Count)
             _enemies.AddRange(_waves[_currentWaveIndex].Update(deltaTime));
@@ -80,4 +84,9 @@ public class GameModel
         }
         _enemies.RemoveAll(enemy => enemy.IsDead);
     }
+
+    private bool CanStartNextWave() =>
+        _currentWaveIndex < _waves.Count
+        && _waves[_currentWaveIndex].HasSpawnedAllEnemies
+        && _enemies.Count == 0;
 }
