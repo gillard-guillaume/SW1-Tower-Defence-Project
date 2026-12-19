@@ -10,6 +10,10 @@ public static class MapLoader
         string[] rows = text.ReplaceLineEndings("\n")
             .Split('\n', StringSplitOptions.RemoveEmptyEntries);
 
+        // Every row must have the same length, an empty text is not a map
+        if (rows.Length == 0 || rows.Any(row => row.Length != rows[0].Length))
+            throw new FormatException("The map must be a rectangle of letters");
+
         TileType[,] tiles = new TileType[rows[0].Length, rows.Length];
         for (int row = 0; row < rows.Length; row++)
         {

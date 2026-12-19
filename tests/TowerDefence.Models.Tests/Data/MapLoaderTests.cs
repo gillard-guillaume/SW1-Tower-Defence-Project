@@ -33,4 +33,17 @@ public class MapLoaderTests
         // Act + Assert
         Assert.Throws<FormatException>(() => MapLoader.Parse(text));
     }
+
+    [Fact]
+    public void Parse_RowsOfDifferentLengths_ThrowsFormatException()
+    {
+        // Arrange: the second row is shorter
+        var text = """
+            S#B
+            .#
+            """;
+
+        // Act + Assert
+        Assert.Throws<FormatException>(() => MapLoader.Parse(text));
+    }
 }
