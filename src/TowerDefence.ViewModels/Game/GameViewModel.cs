@@ -2,8 +2,10 @@ using System.Collections.ObjectModel;
 using TowerDefence.Models.Enemies;
 using TowerDefence.Models.Game;
 using TowerDefence.Models.Map;
+using TowerDefence.Models.Towers;
 using TowerDefence.ViewModels.Enemies;
 using TowerDefence.ViewModels.Map;
+using TowerDefence.ViewModels.Towers;
 
 namespace TowerDefence.ViewModels.Game;
 
@@ -15,6 +17,9 @@ public class GameViewModel : ViewModelBase
     // Links each enemy of the game to its view model, to know which ones are new
     private readonly Dictionary<EnemyModel, EnemyViewModel> _enemyViewModels = [];
 
+    // Links each tower of the game to its view model, to know which ones are new
+    private readonly Dictionary<TowerModel, TowerViewModel> _towerViewModels = [];
+
     public GameViewModel(GameModel game, MapModel map, double tileSize)
     {
         _game = game;
@@ -24,8 +29,9 @@ public class GameViewModel : ViewModelBase
 
     public IReadOnlyList<TileViewModel> Tiles { get; }
 
-    // Enemies come and go: ObservableCollection tells the view when one is added or removed
+    // ObservableCollection tells the view when one is added or removed
     public ObservableCollection<EnemyViewModel> Enemies { get; } = [];
+    public ObservableCollection<TowerViewModel> Towers { get; } = [];
 
     public void Update(double deltaTime)
     {
@@ -33,6 +39,7 @@ public class GameViewModel : ViewModelBase
         RemoveGoneEnemies();
         AddNewEnemies();
         RefreshEnemies();
+        AddNewTowers();
     }
 
     // One tile view model per square, read from the map
@@ -79,5 +86,19 @@ public class GameViewModel : ViewModelBase
     {
         foreach (var enemyViewModel in Enemies)
             enemyViewModel.Refresh();
+    }
+
+    // Towers built since the last tick get their view model
+    private void AddNewTowers()
+    {
+        foreach (var tower in _game.Towers)
+        {
+            if (_towerViewModels.ContainsKey(tower))
+                continue;
+
+            var towerViewModel = new TowerViewModel(tower, _tileSize);
+            _towerViewModels.Add(tower, towerViewModel);
+            Towers.Add(towerViewModel);
+        }
     }
 }

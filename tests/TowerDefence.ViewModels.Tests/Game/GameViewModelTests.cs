@@ -79,4 +79,20 @@ public class GameViewModelTests
         // Assert
         Assert.Empty(viewModel.Enemies);
     }
+
+    [Fact]
+    public void Update_NewTowerInGame_AddsItsViewModelOnce()
+    {
+        // Arrange
+        var game = SampleGames.Create();
+        var viewModel = new GameViewModel(game, MapLoader.Parse("S##B"), tileSize: 32);
+        game.AddTower(SampleTowers.At());
+
+        // Act: two ticks, the tower must not be added twice
+        viewModel.Update(0.1);
+        viewModel.Update(0.1);
+
+        // Assert
+        Assert.Single(viewModel.Towers);
+    }
 }
