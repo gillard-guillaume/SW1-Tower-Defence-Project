@@ -63,4 +63,20 @@ public class GameViewModelTests
         // Assert
         Assert.Contains(nameof(EnemyViewModel.X), changedProperties);
     }
+
+    [Fact]
+    public void Update_EnemyLeftTheGame_RemovesItsViewModel()
+    {
+        // Arrange: a first tick creates the enemy view model
+        var game = SampleGames.Create();
+        var viewModel = new GameViewModel(game, MapLoader.Parse("S##B"), tileSize: 32);
+        game.AddEnemy(SampleEnemies.At());
+        viewModel.Update(0.1);
+
+        // Act: a long tick, the enemy reaches the base and leaves the game
+        viewModel.Update(10);
+
+        // Assert
+        Assert.Empty(viewModel.Enemies);
+    }
 }

@@ -30,6 +30,7 @@ public class GameViewModel : ViewModelBase
     public void Update(double deltaTime)
     {
         _game.Update(deltaTime);
+        RemoveGoneEnemies();
         AddNewEnemies();
         RefreshEnemies();
     }
@@ -46,6 +47,18 @@ public class GameViewModel : ViewModelBase
         }
 
         return tiles;
+    }
+
+    private void RemoveGoneEnemies()
+    {
+        // the dictionary cannot be changed while we loop over it
+        var goneEnemies = _enemyViewModels.Keys.Except(_game.Enemies).ToList();
+
+        foreach (var enemy in goneEnemies)
+        {
+            Enemies.Remove(_enemyViewModels[enemy]);
+            _enemyViewModels.Remove(enemy);
+        }
     }
 
     private void AddNewEnemies()
