@@ -15,4 +15,13 @@ public class TileViewModelTests
         Assert.Equal(96, viewModel.X);
         Assert.Equal(64, viewModel.Y);
     }
+    [Fact]
+public void Type_Tile_ReturnsTileType()
+{
+    // Act
+    var viewModel = new TileViewModel(x: 0, y: 0, type: TileType.Path, tileSize: 32);
+
+    // Assert
+    Assert.Equal(TileType.Path, viewModel.Type);
+}
 }

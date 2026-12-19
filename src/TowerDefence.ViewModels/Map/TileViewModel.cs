@@ -13,9 +13,12 @@ public class TileViewModel : ViewModelBase
         _x = x;
         _y = y;
         _tileSize = tileSize;
+        Type = type;
     }
 
     public double X => _x * _tileSize;
 
     public double Y => _y * _tileSize;
+
+    public TileType Type { get; }
 }
