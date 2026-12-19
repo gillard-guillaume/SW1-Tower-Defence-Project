@@ -1,0 +1,33 @@
+using TowerDefence.Models.Data;
+using TowerDefence.Models.Waves;
+
+namespace TowerDefence.Models.Tests.Data;
+
+public class WaveLoaderTests
+{
+    [Fact]
+    public void Parse_ValidJson_GivesSpawnGroupsOfEachWave()
+    {
+        // Arrange: the same format as assets/data/waves.json, two waves of one group each
+        var json = """
+            [
+              [{ "enemy": "runner", "count": 5, "spawnInterval": 1, "startTime": 0 }],
+              [{ "enemy": "tank", "count": 1, "spawnInterval": 0, "startTime": 3 }]
+            ]
+            """;
+
+        // Act
+        var waves = WaveLoader.Parse(json);
+
+        // Assert
+        Assert.Equal(2, waves.Count);
+        Assert.Equal(
+            [new SpawnGroup(Enemy: "runner", Count: 5, SpawnInterval: 1, StartTime: 0)],
+            waves[0]
+        );
+        Assert.Equal(
+            [new SpawnGroup(Enemy: "tank", Count: 1, SpawnInterval: 0, StartTime: 3)],
+            waves[1]
+        );
+    }
+}

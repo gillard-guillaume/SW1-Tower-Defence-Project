@@ -5,14 +5,8 @@ namespace TowerDefence.Models.Data;
 
 public static class EnemyStatsLoader
 {
-    // JSON keys in camelCase (maxHealth) match the C# properties in PascalCase (MaxHealth)
-    // A missing field throws an error instead of silently becoming 0
-    private static readonly JsonSerializerOptions Options = new(JsonSerializerOptions.Web)
-    {
-        RespectRequiredConstructorParameters = true,
-    };
-
+    // Turns the JSON text into a list of EnemyStats, one per { } object in the file
     public static IReadOnlyList<EnemyStats> Parse(string json) =>
-        JsonSerializer.Deserialize<List<EnemyStats>>(json, Options)
+        JsonSerializer.Deserialize<List<EnemyStats>>(json, JsonOptions.Strict)
         ?? throw new FormatException("The enemy stats file is empty");
 }
