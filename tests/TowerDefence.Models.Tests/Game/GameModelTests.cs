@@ -70,4 +70,20 @@ public class GameModelTests
         // Assert
         Assert.Equal(5, game.Player.Gold);
     }
+
+    [Fact]
+    public void Update_EnemyReachesBase_DamagesBaseAndIsRemoved()
+    {
+        // Arrange: base 1 tile away, enemy deals 3 damage to it
+        var enemy = SampleEnemies.OnRoute(route: [new(0, 0), new(1, 0)], speed: 1, damageToBase: 3);
+        var game = SampleGames.Create(baseHealth: 10);
+        game.AddEnemy(enemy);
+
+        // Act: 2 seconds, enough to arrive
+        game.Update(deltaTime: 2);
+
+        // Assert: 10 - 3 = 7, and the enemy is gone
+        Assert.Equal(7, game.HomeBase.Health);
+        Assert.Empty(game.Enemies);
+    }
 }

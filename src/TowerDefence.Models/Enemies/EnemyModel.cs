@@ -17,7 +17,8 @@ public class EnemyModel
         IReadOnlyList<Position> route,
         bool isFlying,
         int maxHealth,
-        int bounty
+        int bounty,
+        int damageToBase
     )
     {
         _speed = speed;
@@ -26,6 +27,7 @@ public class EnemyModel
         IsFlying = isFlying;
         Position = route[0];
         Bounty = bounty;
+        DamageToBase = damageToBase;
     }
 
     public bool IsFlying { get; }
@@ -52,6 +54,7 @@ public class EnemyModel
         }
     }
     public int Bounty { get; }
+    public int DamageToBase { get; }
 
     public void TakeDamage(int amount) => _healthPoints.TakeDamage(amount);
 

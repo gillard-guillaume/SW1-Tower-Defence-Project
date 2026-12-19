@@ -35,6 +35,13 @@ public class GameModel
             enemy.Move(deltaTime);
         }
 
+        // Enemies reaching the base damage it and leave before towers shoot, so the player gets no bounty for them
+        foreach (var enemy in _enemies.Where(enemy => enemy.HasReachedBase))
+        {
+            HomeBase.TakeDamage(enemy.DamageToBase);
+        }
+        _enemies.RemoveAll(enemy => enemy.HasReachedBase);
+
         foreach (var tower in _towers)
         {
             tower.Update(deltaTime, _enemies);

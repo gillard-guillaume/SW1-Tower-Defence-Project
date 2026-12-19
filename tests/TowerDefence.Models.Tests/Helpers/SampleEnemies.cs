@@ -12,23 +12,33 @@ public static class SampleEnemies
         int maxHealth = 10,
         double speed = 1,
         bool isFlying = false,
-        int bounty = 0
+        int bounty = 0,
+        int damageToBase = 1
     ) =>
         new(
             speed: speed,
             route: [new(x, 0), new(9, 0)],
             isFlying: isFlying,
             maxHealth: maxHealth,
-            bounty: bounty
+            bounty: bounty,
+            damageToBase: damageToBase
         );
 
     // Builds an enemy following the given route, starting on its first point
-
     public static EnemyModel OnRoute(
         IReadOnlyList<Position> route,
         int maxHealth = 10,
         double speed = 1,
         bool isFlying = false,
-        int bounty = 0
-    ) => new(speed: speed, route: route, isFlying: isFlying, maxHealth: maxHealth, bounty: bounty);
+        int bounty = 0,
+        int damageToBase = 1
+    ) =>
+        new(
+            speed: speed,
+            route: route,
+            isFlying: isFlying,
+            maxHealth: maxHealth,
+            bounty: bounty,
+            damageToBase: damageToBase
+        );
 }
