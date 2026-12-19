@@ -36,4 +36,21 @@ public class GameModelTests
         // Assert: 10 - 4 = 6
         Assert.Equal(6, enemy.Health);
     }
+
+    [Fact]
+    public void Update_EnemyKilled_RemovedFromGame()
+    {
+        // Arrange: tower deals 4 damage, enemy has 4 health
+        var tower = SampleTowers.AtOrigin(range: 3, effect: new DamageEffect(damage: 4));
+        var enemy = SampleEnemies.At(x: 2, maxHealth: 4);
+        var game = SampleGames.Create();
+        game.AddEnemy(enemy);
+        game.AddTower(tower);
+
+        // Act
+        game.Update(deltaTime: 0.1);
+
+        // Assert
+        Assert.Empty(game.Enemies);
+    }
 }

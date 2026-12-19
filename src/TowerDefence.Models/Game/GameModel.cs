@@ -39,5 +39,7 @@ public class GameModel
         {
             tower.Update(deltaTime, _enemies);
         }
+
+        _enemies.RemoveAll(enemy => enemy.IsDead);
     }
 }
