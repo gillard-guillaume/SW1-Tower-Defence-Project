@@ -106,4 +106,25 @@ public class WaveTests
         // Assert
         Assert.Equal(3, spawned.Count);
     }
+
+    [Fact]
+    public void Update_OverlappingGroups_SpawnsFromBothGroups()
+    {
+        // Arrange: runners at 0 s, 1 s and 2 s, a tank starting at 1 s while the runners are still coming
+        var wave = new Wave(
+            spawnGroups:
+            [
+                new SpawnGroup(Enemy: "runner", Count: 3, SpawnInterval: 1, StartTime: 0),
+                new SpawnGroup(Enemy: "tank", Count: 1, SpawnInterval: 0, StartTime: 1),
+            ],
+            enemyFactory: new SampleEnemyFactory()
+        );
+        wave.Update(deltaTime: 0.5);
+
+        // Act: at 1.5 s, the second runner and the tank are both due
+        var spawned = wave.Update(deltaTime: 1);
+
+        // Assert
+        Assert.Equal(2, spawned.Count);
+    }
 }
