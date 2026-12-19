@@ -1,5 +1,5 @@
-using TowerDefence.Models.Enemies;
 using TowerDefence.ViewModels.Enemies;
+using TowerDefence.ViewModels.Tests.Helpers;
 
 namespace TowerDefence.ViewModels.Tests.Enemies;
 
@@ -9,14 +9,7 @@ public class EnemyViewModelTests
     public void Position_EnemyOnTile_IsConvertedToPixels()
     {
         // Arrange: enemy on tile (3, 2), tiles of 32 pixels
-        var enemy = new EnemyModel(
-            speed: 1,
-            route: [new(3, 2), new(9, 2)],
-            isFlying: false,
-            maxHealth: 10,
-            bounty: 0,
-            damageToBase: 1
-        );
+        var enemy = SampleEnemies.At(x: 3, y: 2);
 
         // Act
         var viewModel = new EnemyViewModel(enemy, tileSize: 32);
@@ -30,14 +23,7 @@ public class EnemyViewModelTests
     public void Refresh_EnemyMoved_NotifiesPositionChanged()
     {
         // Arrange: enemy on tile (3, 2), tiles of 32 pixels
-        var enemy = new EnemyModel(
-            speed: 1,
-            route: [new(3, 2), new(9, 2)],
-            isFlying: false,
-            maxHealth: 10,
-            bounty: 0,
-            damageToBase: 1
-        );
+        var enemy = SampleEnemies.At(x: 3, y: 2);
         var viewModel = new EnemyViewModel(enemy, tileSize: 32);
         var changedProperties = new List<string?>();
         viewModel.PropertyChanged += (_, e) => changedProperties.Add(e.PropertyName);
@@ -55,14 +41,7 @@ public class EnemyViewModelTests
     public void Health_EnemyDamaged_ReturnsEnemyHealth()
     {
         // Arrange
-        var enemy = new EnemyModel(
-            speed: 1,
-            route: [new(3, 2), new(9, 2)],
-            isFlying: false,
-            maxHealth: 10,
-            bounty: 0,
-            damageToBase: 1
-        );
+        var enemy = SampleEnemies.At();
         var viewModel = new EnemyViewModel(enemy, tileSize: 32);
 
         // Act
@@ -76,14 +55,7 @@ public class EnemyViewModelTests
     public void Refresh_EnemyDamaged_NotifiesHealthChanged()
     {
         // Arrange
-        var enemy = new EnemyModel(
-            speed: 1,
-            route: [new(3, 2), new(9, 2)],
-            isFlying: false,
-            maxHealth: 10,
-            bounty: 0,
-            damageToBase: 1
-        );
+        var enemy = SampleEnemies.At();
         var viewModel = new EnemyViewModel(enemy, tileSize: 32);
         var changedProperties = new List<string?>();
         viewModel.PropertyChanged += (_, e) => changedProperties.Add(e.PropertyName);
