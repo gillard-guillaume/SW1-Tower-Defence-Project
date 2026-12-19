@@ -20,4 +20,20 @@ public class WaveTests
         // Assert
         Assert.Single(spawned);
     }
+
+    [Fact]
+    public void Update_BeforeStartTime_SpawnsNothing()
+    {
+        // Arrange: one runner, 2 seconds after the wave starts
+        var wave = new Wave(
+            groups: [new SpawnGroup(Enemy: "runner", Count: 1, SpawnInterval: 0, StartTime: 2)],
+            enemyFactory: new SampleEnemyFactory()
+        );
+
+        // Act: only 1 second has passed
+        var spawned = wave.Update(deltaTime: 1);
+
+        // Assert
+        Assert.Empty(spawned);
+    }
 }
