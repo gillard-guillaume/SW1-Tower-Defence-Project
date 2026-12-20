@@ -46,9 +46,9 @@ public class GameViewModel : ViewModelBase
 
     public int BaseHealth => _game.HomeBase.Health;
 
-    public bool IsGameOver => _game.State != GameState.Running;
+    public bool IsGameEnded => _game.State != GameState.Running;
 
-    public string GameOverMessage => (_game.State == GameState.Won) ? "You win!" : "Game over";
+    public string GameEndedMessage => (_game.State == GameState.Won) ? "You win!" : "Game over";
 
     public void Update(double deltaTime)
     {
@@ -123,7 +123,7 @@ public class GameViewModel : ViewModelBase
 
     private void OnStateChanged(object? sender, GameState state)
     {
-        OnPropertyChanged(nameof(IsGameOver));
-        OnPropertyChanged(nameof(GameOverMessage));
+        OnPropertyChanged(nameof(IsGameEnded));
+        OnPropertyChanged(nameof(GameEndedMessage));
     }
 }
