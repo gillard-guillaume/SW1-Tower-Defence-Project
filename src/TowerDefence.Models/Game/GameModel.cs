@@ -61,6 +61,9 @@ public class GameModel
         if (_map.GetTileAt((int)position.X, (int)position.Y) != TileType.Buildable)
             return false;
 
+        if (_towers.Any(tower => tower.Position == position))
+            return false;
+
         if (!Player.TrySpendGold(towerStats.Levels[0].Cost))
             return false;
 

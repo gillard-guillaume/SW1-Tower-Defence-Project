@@ -203,4 +203,20 @@ public class GameModelTests
         Assert.Empty(game.Towers);
         Assert.Equal(100, game.Player.Gold);
     }
+
+    [Fact]
+    public void TryBuildTower_TileAlreadyTaken_BuildsNothing()
+    {
+        // Arrange: a first tower on (0, 1)
+        var game = SampleGames.Create(startingGold: 100);
+        game.TryBuildTower(SampleTowerStats.Create(cost: 50), new(0, 1));
+
+        // Act
+        bool built = game.TryBuildTower(SampleTowerStats.Create(cost: 50), new(0, 1));
+
+        // Assert
+        Assert.False(built);
+        Assert.Single(game.Towers);
+        Assert.Equal(50, game.Player.Gold);
+    }
 }
