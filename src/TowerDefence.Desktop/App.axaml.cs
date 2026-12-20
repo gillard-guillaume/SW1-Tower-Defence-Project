@@ -14,6 +14,7 @@ public partial class App : Application
     private const double TileSize = 48;
     private const string FirstLevel = "Level 1";
     private const string DefaultPlayerName = "JasonBourne";
+    private GameTimer? _gameTimer;
 
     public override void Initialize()
     {
@@ -24,8 +25,13 @@ public partial class App : Application
     {
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
+            GameViewModel gameViewModel = CreateGameViewModel();
+
             // The window shows whatever its DataContext holds, here the game
-            desktop.MainWindow = new MainWindowView { DataContext = CreateGameViewModel() };
+            desktop.MainWindow = new MainWindowView { DataContext = gameViewModel };
+
+            _gameTimer = new GameTimer(gameViewModel);
+            _gameTimer.Start();
         }
 
         base.OnFrameworkInitializationCompleted();
