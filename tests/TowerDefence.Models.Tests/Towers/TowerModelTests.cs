@@ -10,7 +10,7 @@ public class TowerModelTests
     public void Update_EnemyInRange_DamagesIt()
     {
         // Arrange: tower at (0, 0) with range 3, enemy 2 tiles away
-        var tower = SampleTowers.AtOrigin(range: 3, effect: new DamageEffect(damage: 4));
+        var tower = SampleTowers.AtOrigin(range: 3, attackEffect: new DamageEffect(damage: 4));
         var enemy = SampleEnemies.At(x: 2, maxHealth: 10);
 
         // Act
@@ -38,7 +38,7 @@ public class TowerModelTests
     public void Update_SecondTickBeforeReload_DoesNotShoot()
     {
         // Arrange: 1 shot per second, enemy in range
-        var tower = SampleTowers.AtOrigin(fireRate: 1, effect: new DamageEffect(damage: 4));
+        var tower = SampleTowers.AtOrigin(fireRate: 1, attackEffect: new DamageEffect(damage: 4));
         var enemy = SampleEnemies.At(x: 2, maxHealth: 10);
 
         // Act: two ticks, 0.1 s apart
@@ -54,8 +54,8 @@ public class TowerModelTests
     {
         // Arrange: both enemies in range, the weak one is second in the list
         var tower = SampleTowers.AtOrigin(
-            targeting: new WeakestTargeting(),
-            effect: new DamageEffect(damage: 4)
+            targetingStrategy: new WeakestTargeting(),
+            attackEffect: new DamageEffect(damage: 4)
         );
         var weak = SampleEnemies.At(x: 2, maxHealth: 5);
         var strong = SampleEnemies.At(x: 1, maxHealth: 10);
@@ -73,8 +73,8 @@ public class TowerModelTests
     {
         // Arrange: tower starts with closest targeting, the strong enemy is closer
         var tower = SampleTowers.AtOrigin(
-            targeting: new ClosestTargeting(),
-            effect: new DamageEffect(damage: 4)
+            targetingStrategy: new ClosestTargeting(),
+            attackEffect: new DamageEffect(damage: 4)
         );
         var weak = SampleEnemies.At(x: 2, maxHealth: 5);
         var strong = SampleEnemies.At(x: 1, maxHealth: 10);
@@ -93,7 +93,7 @@ public class TowerModelTests
     {
         // Arrange: area damage 4 in a radius of 1, two enemies close together
         var tower = SampleTowers.AtOrigin(
-            effect: new AreaEffect(wrappedEffect: new DamageEffect(damage: 4), radius: 1)
+            attackEffect: new AreaEffect(wrappedEffect: new DamageEffect(damage: 4), radius: 1)
         );
         var target = SampleEnemies.At(x: 2, maxHealth: 10);
         var neighbour = SampleEnemies.At(x: 2.5, maxHealth: 10);
@@ -112,7 +112,7 @@ public class TowerModelTests
         // Arrange: a tower that cannot target flying enemies, a flyer in range
         var tower = SampleTowers.AtOrigin(
             canTargetFlying: false,
-            effect: new DamageEffect(damage: 4)
+            attackEffect: new DamageEffect(damage: 4)
         );
         var flyer = SampleEnemies.At(x: 2, maxHealth: 10, isFlying: true);
 
@@ -128,8 +128,8 @@ public class TowerModelTests
     {
         // Arrange: weakest targeting would pick the dead enemy (0 health) if it were not filtered out
         var tower = SampleTowers.AtOrigin(
-            targeting: new WeakestTargeting(),
-            effect: new DamageEffect(damage: 4)
+            targetingStrategy: new WeakestTargeting(),
+            attackEffect: new DamageEffect(damage: 4)
         );
         var dead = SampleEnemies.At(x: 1, maxHealth: 5);
         dead.TakeDamage(5);

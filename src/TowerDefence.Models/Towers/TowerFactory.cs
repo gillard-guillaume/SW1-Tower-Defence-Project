@@ -6,19 +6,13 @@ namespace TowerDefence.Models.Towers;
 
 public static class TowerFactory
 {
-    public static TowerModel Create(TowerStats stats, Position position)
-    {
-        TowerLevel firstLevel = stats.Levels[0];
-
-        return new(
-            range: firstLevel.Range,
-            canTargetFlying: stats.CanTargetFlying,
-            fireRate: firstLevel.FireRate,
-            targeting: new MostAdvancedTargeting(),
-            effect: CreateEffect(firstLevel),
+    public static TowerModel Create(TowerStats towerStats, Position position) =>
+        new(
+            towerStats: towerStats,
+            targetingStrategy: new MostAdvancedTargeting(),
+            attackEffect: CreateEffect(towerStats.Levels[0]),
             position: position
         );
-    }
 
     // The only switch on effect names: a new effect is added here and nowhere else
     private static IAttackEffect CreateEffect(TowerLevel towerLevel)

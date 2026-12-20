@@ -25,7 +25,7 @@ public class GameModelTests
     public void Update_EnemyInTowerRange_TowerDamagesEnemy()
     {
         // Arrange: tower at (0, 0) with range 3 and 4 damage, enemy 2 tiles away
-        var tower = SampleTowers.AtOrigin(range: 3, effect: new DamageEffect(damage: 4));
+        var tower = SampleTowers.AtOrigin(range: 3, attackEffect: new DamageEffect(damage: 4));
         var enemy = SampleEnemies.At(x: 2, maxHealth: 10);
         var game = SampleGames.Create();
         game.AddEnemy(enemy);
@@ -42,7 +42,7 @@ public class GameModelTests
     public void Update_EnemyKilled_RemovedFromGame()
     {
         // Arrange: tower deals 4 damage, enemy has 4 health
-        var tower = SampleTowers.AtOrigin(range: 3, effect: new DamageEffect(damage: 4));
+        var tower = SampleTowers.AtOrigin(range: 3, attackEffect: new DamageEffect(damage: 4));
         var enemy = SampleEnemies.At(x: 2, maxHealth: 4);
         var game = SampleGames.Create();
         game.AddEnemy(enemy);
@@ -59,7 +59,7 @@ public class GameModelTests
     public void Update_EnemyKilled_PlayerEarnsBounty()
     {
         // Arrange: tower kills the enemy in one shot, enemy is worth 5 gold
-        var tower = SampleTowers.AtOrigin(range: 3, effect: new DamageEffect(damage: 4));
+        var tower = SampleTowers.AtOrigin(range: 3, attackEffect: new DamageEffect(damage: 4));
         var enemy = SampleEnemies.At(x: 2, maxHealth: 4, bounty: 5);
         var game = SampleGames.Create(startingGold: 0);
         game.AddEnemy(enemy);
