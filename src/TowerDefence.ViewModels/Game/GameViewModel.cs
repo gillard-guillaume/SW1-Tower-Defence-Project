@@ -164,6 +164,14 @@ public partial class GameViewModel : ViewModelBase
         SelectedTower.Refresh();
     }
 
+    // Right click cancel
+    [RelayCommand]
+    private void CancelSelection()
+    {
+        SelectedTowerKind = null;
+        SelectedTower = null;
+    }
+
     private TowerModel ModelOf(TowerViewModel towerViewModel) =>
         _towerViewModels.Single(pair => pair.Value == towerViewModel).Key;
 

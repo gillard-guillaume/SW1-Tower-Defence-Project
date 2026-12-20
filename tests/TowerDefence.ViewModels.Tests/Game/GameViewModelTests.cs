@@ -344,4 +344,24 @@ public class GameViewModelTests
         // Assert
         Assert.Equal("Weakest", viewModel.Towers[0].TargetingStrategyName);
     }
+
+    [Fact]
+    public void CancelSelectionCommand_KindSelected_ClearsIt()
+    {
+        // Arrange
+        var archer = SampleTowerStats.Create();
+        var viewModel = new GameViewModel(
+            SampleGames.Create(),
+            MapLoader.Parse("S##B"),
+            towerKinds: [archer],
+            tileSize: 32
+        );
+        viewModel.SelectTowerKindCommand.Execute(archer);
+
+        // Act
+        viewModel.CancelSelectionCommand.Execute(null);
+
+        // Assert
+        Assert.Null(viewModel.SelectedTowerKind);
+    }
 }
