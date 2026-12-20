@@ -1,5 +1,6 @@
 using TowerDefence.Models.Data;
 using TowerDefence.Models.Map;
+using TowerDefence.Models.Scores;
 using TowerDefence.ViewModels.Enemies;
 using TowerDefence.ViewModels.Game;
 using TowerDefence.ViewModels.Map;
@@ -22,7 +23,13 @@ public class GameViewModelTests
         );
 
         // Act
-        var viewModel = new GameViewModel(SampleGames.Create(), map, towerKinds: [], tileSize: 32);
+        var viewModel = new GameViewModel(
+            SampleGames.Create(),
+            map,
+            towerKinds: [],
+            highScoreStore: new SampleHighScoreStore(),
+            tileSize: 32
+        );
 
         // Assert: 12 tiles, and the base tile is at its place in pixels
         Assert.Equal(12, viewModel.Tiles.Count);
@@ -44,7 +51,13 @@ public class GameViewModelTests
         );
 
         // Act
-        var viewModel = new GameViewModel(SampleGames.Create(), map, towerKinds: [], tileSize: 32);
+        var viewModel = new GameViewModel(
+            SampleGames.Create(),
+            map,
+            towerKinds: [],
+            highScoreStore: new SampleHighScoreStore(),
+            tileSize: 32
+        );
 
         // Assert
         Assert.Equal(128, viewModel.BoardWidth);
@@ -60,6 +73,7 @@ public class GameViewModelTests
             game,
             MapLoader.Parse("S##B"),
             towerKinds: [],
+            highScoreStore: new SampleHighScoreStore(),
             tileSize: 32
         );
         game.AddEnemy(SampleEnemies.At());
@@ -81,6 +95,7 @@ public class GameViewModelTests
             game,
             MapLoader.Parse("S##B"),
             towerKinds: [],
+            highScoreStore: new SampleHighScoreStore(),
             tileSize: 32
         );
         game.AddEnemy(SampleEnemies.At());
@@ -104,6 +119,7 @@ public class GameViewModelTests
             game,
             MapLoader.Parse("S##B"),
             towerKinds: [],
+            highScoreStore: new SampleHighScoreStore(),
             tileSize: 32
         );
         game.AddEnemy(SampleEnemies.At());
@@ -125,6 +141,7 @@ public class GameViewModelTests
             game,
             MapLoader.Parse("S##B"),
             towerKinds: [],
+            highScoreStore: new SampleHighScoreStore(),
             tileSize: 32
         );
         game.AddTower(SampleTowers.At());
@@ -145,6 +162,7 @@ public class GameViewModelTests
             SampleGames.Create(baseHealth: 20, startingGold: 50),
             MapLoader.Parse("S##B"),
             towerKinds: [],
+            highScoreStore: new SampleHighScoreStore(),
             tileSize: 32
         );
 
@@ -161,6 +179,7 @@ public class GameViewModelTests
             SampleGames.Create(),
             MapLoader.Parse("S##B"),
             towerKinds: [],
+            highScoreStore: new SampleHighScoreStore(),
             tileSize: 32
         );
         var changedProperties = new List<string?>();
@@ -183,6 +202,7 @@ public class GameViewModelTests
             game,
             MapLoader.Parse("S##B"),
             towerKinds: [],
+            highScoreStore: new SampleHighScoreStore(),
             tileSize: 32
         );
         game.AddEnemy(SampleEnemies.At());
@@ -207,6 +227,7 @@ public class GameViewModelTests
             SampleGames.Create(),
             MapLoader.Parse("S##B"),
             towerKinds: [archer],
+            highScoreStore: new SampleHighScoreStore(),
             tileSize: 32
         );
 
@@ -232,6 +253,7 @@ public class GameViewModelTests
             SampleGames.Create(startingGold: 100),
             map,
             towerKinds: [archer],
+            highScoreStore: new SampleHighScoreStore(),
             tileSize: 32
         );
         viewModel.SelectTowerKindCommand.Execute(archer);
@@ -261,6 +283,7 @@ public class GameViewModelTests
             SampleGames.Create(startingGold: 100),
             map,
             towerKinds: [archer],
+            highScoreStore: new SampleHighScoreStore(),
             tileSize: 32
         );
         viewModel.SelectTowerKindCommand.Execute(archer);
@@ -293,6 +316,7 @@ public class GameViewModelTests
             SampleGames.Create(startingGold: 100),
             map,
             towerKinds: [archer],
+            highScoreStore: new SampleHighScoreStore(),
             tileSize: 32
         );
         viewModel.SelectTowerKindCommand.Execute(archer);
@@ -326,6 +350,7 @@ public class GameViewModelTests
             SampleGames.Create(startingGold: 100),
             map,
             towerKinds: [archer],
+            highScoreStore: new SampleHighScoreStore(),
             tileSize: 32
         );
         viewModel.SelectTowerKindCommand.Execute(archer);
@@ -354,6 +379,7 @@ public class GameViewModelTests
             SampleGames.Create(),
             MapLoader.Parse("S##B"),
             towerKinds: [archer],
+            highScoreStore: new SampleHighScoreStore(),
             tileSize: 32
         );
         viewModel.SelectTowerKindCommand.Execute(archer);
@@ -363,5 +389,29 @@ public class GameViewModelTests
 
         // Assert
         Assert.Null(viewModel.SelectedTowerKind);
+    }
+
+    [Fact]
+    public void Update_GameEnded_SavesTheScore()
+    {
+        // Arrange: a base with 1 health and an enemy that will reach it
+        var game = SampleGames.Create(baseHealth: 1);
+        var store = new SampleHighScoreStore();
+        var viewModel = new GameViewModel(
+            game,
+            MapLoader.Parse("S##B"),
+            towerKinds: [],
+            highScoreStore: store,
+            tileSize: 32
+        );
+        game.AddEnemy(SampleEnemies.At());
+
+        // Act: the enemy reaches the base, the game is lost
+        viewModel.Update(10);
+
+        // Assert: the score is saved and shown
+        HighScore line = Assert.Single(store.Saved);
+        Assert.Equal("JasonBourne", line.PlayerName);
+        Assert.Single(viewModel.HighScores);
     }
 }

@@ -1,0 +1,31 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:game="using:TowerDefence.ViewModels.Game"
+    xmlns:scores="using:TowerDefence.Models.Scores"
+    x:Class="TowerDefence.Views.Game.EndScreenView"
+    x:DataType="game:GameViewModel">
+
+    <!-- Darkened board with the result and the best scores -->
+    <Border Background="#AA000000">
+        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="12">
+            <TextBlock Text="{Binding GameEndedMessage}"
+                FontSize="48"
+                Foreground="White"
+                HorizontalAlignment="Center" />
+
+            <TextBlock Text="High scores" FontSize="20" Foreground="White"
+                HorizontalAlignment="Center" />
+
+            <ItemsControl ItemsSource="{Binding HighScores}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="scores:HighScore">
+                        <TextBlock Foreground="White" HorizontalAlignment="Center">
+                            <Run Text="{Binding PlayerName}" />
+                            <Run Text="{Binding Score, StringFormat=' {0:N0}'}" />
+                        </TextBlock>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </StackPanel>
+    </Border>
+</UserControl>

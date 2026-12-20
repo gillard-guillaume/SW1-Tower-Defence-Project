@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.Input;
 using TowerDefence.Models.Enemies;
 using TowerDefence.Models.Game;
 using TowerDefence.Models.Map;
+using TowerDefence.Models.Scores;
 using TowerDefence.Models.Towers;
 using TowerDefence.Models.Towers.Targeting;
 using TowerDefence.ViewModels.Enemies;
@@ -15,9 +16,11 @@ namespace TowerDefence.ViewModels.Game;
 public partial class GameViewModel : ViewModelBase
 {
     private readonly GameModel _game;
+    private readonly IHighScoreStore _highScoreStore;
     private readonly double _tileSize;
     private TowerStats? _selectedTowerKind;
     private TowerViewModel? _selectedTower;
+    private IReadOnlyList<HighScore> _highScores = [];
 
     // Links each enemy of the game to its view model, to know which ones are new
     private readonly Dictionary<EnemyModel, EnemyViewModel> _enemyViewModels = [];
@@ -29,10 +32,12 @@ public partial class GameViewModel : ViewModelBase
         GameModel game,
         MapModel map,
         IReadOnlyList<TowerStats> towerKinds,
+        IHighScoreStore highScoreStore,
         double tileSize
     )
     {
         _game = game;
+        _highScoreStore = highScoreStore;
         _tileSize = tileSize;
         Tiles = CreateTiles(map, tileSize);
         BoardWidth = map.Width * tileSize;
@@ -82,6 +87,12 @@ public partial class GameViewModel : ViewModelBase
     // The targeting choices shown when a tower is selected, stateless so every tower can share them
     public IReadOnlyList<ITargetingStrategy> TargetingStrategies { get; } =
     [new MostAdvancedTargeting(), new ClosestTargeting(), new WeakestTargeting()];
+
+    public IReadOnlyList<HighScore> HighScores
+    {
+        get => _highScores;
+        private set => SetProperty(ref _highScores, value);
+    }
 
     public void Update(double deltaTime)
     {
@@ -138,7 +149,6 @@ public partial class GameViewModel : ViewModelBase
 
         _game.TryUpgradeTower(ModelOf(SelectedTower));
         SelectedTower.Refresh();
-        SelectedTower = null;
     }
 
     [RelayCommand]
@@ -164,7 +174,6 @@ public partial class GameViewModel : ViewModelBase
         SelectedTower.Refresh();
     }
 
-    // Right click cancel
     [RelayCommand]
     private void CancelSelection()
     {
@@ -221,9 +230,16 @@ public partial class GameViewModel : ViewModelBase
         }
     }
 
-    // The game is won or lost: the view shows the end screen
+    private void SaveScore()
+    {
+        var score = new HighScore(_game.Player.UserName, _game.Score);
+        HighScores = HighScoreTable.Add(_highScoreStore.Load(), score);
+        _highScoreStore.Save(HighScores);
+    }
+
     private void OnStateChanged(object? sender, GameState state)
     {
+        SaveScore();
         OnPropertyChanged(nameof(IsGameEnded));
         OnPropertyChanged(nameof(GameEndedMessage));
     }
