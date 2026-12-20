@@ -45,6 +45,7 @@ public static class GameLoader
             .ToList();
 
         var game = new GameModel(
+            map,
             waves,
             new HomeBaseModel(levelSettings.BaseHealth),
             new PlayerModel(playerName, levelSettings.StartingGold)

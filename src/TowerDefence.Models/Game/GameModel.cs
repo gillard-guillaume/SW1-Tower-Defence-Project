@@ -1,4 +1,5 @@
 using TowerDefence.Models.Enemies;
+using TowerDefence.Models.Map;
 using TowerDefence.Models.Towers;
 using TowerDefence.Models.Waves;
 
@@ -6,13 +7,20 @@ namespace TowerDefence.Models.Game;
 
 public class GameModel
 {
+    private readonly MapModel _map;
     private readonly List<EnemyModel> _enemies = [];
     private readonly List<TowerModel> _towers = [];
     private readonly IReadOnlyList<Wave> _waves;
     private int _currentWaveIndex;
 
-    public GameModel(IReadOnlyList<Wave> waves, HomeBaseModel homeBase, PlayerModel player)
+    public GameModel(
+        MapModel map,
+        IReadOnlyList<Wave> waves,
+        HomeBaseModel homeBase,
+        PlayerModel player
+    )
     {
+        _map = map;
         _waves = waves;
         HomeBase = homeBase;
         Player = player;
