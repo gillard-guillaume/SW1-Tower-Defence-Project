@@ -51,6 +51,7 @@ public class TowerModel
 
     // Gold spent on the tower so far
     public int TotalCost => _towerStats.Levels.Take(Level).Sum(level => level.Cost);
+    public int SellValue => TotalCost / 2;
 
     public void Update(double deltaTime, IReadOnlyList<EnemyModel> enemies)
     {
