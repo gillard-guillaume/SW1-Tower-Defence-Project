@@ -10,8 +10,9 @@ public static class SampleTowers
         new(
             towerStats: new TowerStats(
                 Name: "sample",
-                CanTargetFlying: true,
-                Levels: [new TowerLevel(Cost: 0, Range: 3, FireRate: 1, Effect: "damage")]
+                CanTargetFlyingEnemies: true,
+                AttackEffect: "damage",
+                Levels: [new TowerLevel(Cost: 0, Range: 3, FireRate: 1)]
             ),
             targetingStrategy: new ClosestTargeting(),
             attackEffect: new DamageEffect(damage: 4),

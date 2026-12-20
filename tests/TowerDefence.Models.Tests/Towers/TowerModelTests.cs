@@ -111,7 +111,7 @@ public class TowerModelTests
     {
         // Arrange: a tower that cannot target flying enemies, a flyer in range
         var tower = SampleTowers.AtOrigin(
-            canTargetFlying: false,
+            canTargetFlyingEnemies: false,
             attackEffect: new DamageEffect(damage: 4)
         );
         var flyer = SampleEnemies.At(x: 2, maxHealth: 10, isFlying: true);

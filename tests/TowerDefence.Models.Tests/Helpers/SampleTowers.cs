@@ -8,7 +8,7 @@ public static class SampleTowers
 {
     public static TowerModel AtOrigin(
         double range = 3,
-        bool canTargetFlying = true,
+        bool canTargetFlyingEnemies = true,
         double fireRate = 1,
         ITargetingStrategy? targetingStrategy = null,
         IAttackEffect? attackEffect = null
@@ -16,11 +16,9 @@ public static class SampleTowers
         new(
             towerStats: new TowerStats(
                 Name: "sample",
-                CanTargetFlying: canTargetFlying,
-                Levels:
-                [
-                    new TowerLevel(Cost: 0, Range: range, FireRate: fireRate, Effect: "damage"),
-                ]
+                CanTargetFlyingEnemies: canTargetFlyingEnemies,
+                AttackEffect: "damage",
+                Levels: [new TowerLevel(Cost: 0, Range: range, FireRate: fireRate)]
             ),
             targetingStrategy: targetingStrategy ?? new ClosestTargeting(),
             attackEffect: attackEffect ?? new DamageEffect(damage: 4),

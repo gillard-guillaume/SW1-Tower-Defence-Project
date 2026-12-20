@@ -1,5 +1,6 @@
 using TowerDefence.Models.Game;
 using TowerDefence.Models.Tests.Helpers;
+using TowerDefence.Models.Towers;
 using TowerDefence.Models.Towers.AttackEffects;
 
 namespace TowerDefence.Models.Tests.Game;
@@ -233,5 +234,22 @@ public class GameModelTests
         Assert.False(built);
         Assert.Empty(game.Towers);
         Assert.Equal(30, game.Player.Gold);
+    }
+
+    [Fact]
+    public void TryUpgradeTower_EnoughGold_RaisesItsLevelAndPays()
+    {
+        // Arrange: 100 gold, a tower costing 50 and 30 to upgrade
+        var game = SampleGames.Create(startingGold: 100);
+        game.TryBuildTower(SampleTowerStats.Create(cost: 50, upgradeCost: 30), new(0, 1));
+        TowerModel tower = game.Towers[0];
+
+        // Act
+        bool upgraded = game.TryUpgradeTower(tower);
+
+        // Assert
+        Assert.True(upgraded);
+        Assert.Equal(2, tower.Level);
+        Assert.Equal(20, game.Player.Gold);
     }
 }

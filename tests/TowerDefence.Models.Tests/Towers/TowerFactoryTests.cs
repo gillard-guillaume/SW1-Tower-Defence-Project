@@ -9,13 +9,14 @@ public class TowerFactoryTests
     public void Create_DamageTower_ShootsWithItsFirstLevel()
     {
         // Arrange: a tower dealing 4 damage, an enemy in range
-        var stats = new TowerStats(
+        var towerStats = new TowerStats(
             Name: "archer",
-            CanTargetFlying: true,
-            Levels: [new TowerLevel(Cost: 50, Range: 3, FireRate: 1, Effect: "damage", Damage: 4)]
+            CanTargetFlyingEnemies: true,
+            AttackEffect: "damage",
+            Levels: [new TowerLevel(Cost: 50, Range: 3, FireRate: 1, Damage: 4)]
         );
         var enemy = SampleEnemies.At(x: 1);
-        var tower = TowerFactory.Create(stats, new(0, 0));
+        var tower = TowerFactory.Create(towerStats, new(0, 0));
 
         // Act
         tower.Update(0.1, [enemy]);

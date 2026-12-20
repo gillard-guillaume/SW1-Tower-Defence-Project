@@ -9,7 +9,7 @@ public class TowerModel
 {
     private readonly TowerStats _towerStats;
     private ITargetingStrategy _targetingStrategy;
-    private readonly IAttackEffect _effect;
+    private IAttackEffect _attackEffect;
     private double _timeSinceLastShot;
 
     public TowerModel(
@@ -31,7 +31,7 @@ public class TowerModel
 
         _towerStats = towerStats;
         _targetingStrategy = targetingStrategy;
-        _effect = attackEffect;
+        _attackEffect = attackEffect;
         _timeSinceLastShot = ReloadTime; // can shoot directly after creation
         Position = position;
     }
@@ -42,34 +42,31 @@ public class TowerModel
 
     public Position Position { get; }
 
-    // Range and reload time come from the current level, so an upgrade changes them
-    private TowerLevel CurrentLevel => _towerStats.Levels[Level - 1];
+    // Null at last level
+    public TowerLevel? NextLevel =>
+        (Level < _towerStats.Levels.Count) ? _towerStats.Levels[Level] : null;
 
+    private TowerLevel CurrentLevel => _towerStats.Levels[Level - 1];
     private double ReloadTime => 1 / CurrentLevel.FireRate;
 
-    // Recomputes the enemies in range every tick instead of keeping a list per tower:
-    // nothing to keep in sync when enemies die, leave range or reach the base
     public void Update(double deltaTime, IReadOnlyList<EnemyModel> enemies)
     {
-        // Still reloading: no shot this tick
         _timeSinceLastShot += deltaTime;
         if (_timeSinceLastShot < ReloadTime)
             return;
 
-        // Enemies the tower can reach: alive, in range, and not flying unless it can target flyers
         List<EnemyModel> inRange = enemies
             .Where(enemy => !enemy.IsDead)
             .Where(enemy => Position.DistanceTo(enemy.Position) <= CurrentLevel.Range)
-            .Where(enemy => _towerStats.CanTargetFlying || !enemy.IsFlying)
+            .Where(enemy => _towerStats.CanTargetFlyingEnemies || !enemy.IsFlying)
             .ToList();
 
-        // The strategy decides which one to shoot
         EnemyModel? target = _targetingStrategy.SelectTarget(Position, inRange);
         if (target is null)
             return;
 
         // The effect decides what the shot does
-        _effect.Apply(target, enemies);
+        _attackEffect.Apply(target, enemies);
         _timeSinceLastShot = 0;
     }
 
@@ -77,5 +74,16 @@ public class TowerModel
     {
         ArgumentNullException.ThrowIfNull(targetingStrategy);
         _targetingStrategy = targetingStrategy;
+    }
+
+    // Next level: range and fire rate follow, the effect need to be updgraded too
+    public void Upgrade(IAttackEffect attackEffect)
+    {
+        ArgumentNullException.ThrowIfNull(attackEffect);
+        if (NextLevel is null)
+            throw new InvalidOperationException("The tower is already at its last level");
+
+        Level++;
+        _attackEffect = attackEffect;
     }
 }

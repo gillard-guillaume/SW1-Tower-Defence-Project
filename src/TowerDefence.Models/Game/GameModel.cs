@@ -71,6 +71,19 @@ public class GameModel
         return true;
     }
 
+    public bool TryUpgradeTower(TowerModel tower)
+    {
+        // If last level reached: no upgrade, otherwise nextLevel holds the level to buy
+        if (tower.NextLevel is not TowerLevel nextLevel)
+            return false;
+
+        if (!Player.TrySpendGold(nextLevel.Cost))
+            return false;
+
+        tower.Upgrade(TowerFactory.CreateAttackEffect(tower.Stats.AttackEffect, nextLevel));
+        return true;
+    }
+
     public void Update(double deltaTime)
     {
         // The game is over: nothing moves anymore
