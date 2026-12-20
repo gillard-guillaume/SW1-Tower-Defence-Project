@@ -6,19 +6,19 @@ public class TileViewModel : ViewModelBase
 {
     private readonly int _x;
     private readonly int _y;
-    private readonly double _tileSize;
 
     public TileViewModel(int x, int y, TileType type, double tileSize)
     {
         _x = x;
         _y = y;
-        _tileSize = tileSize;
         Type = type;
+        Size = tileSize;
     }
 
-    public double X => _x * _tileSize;
-
-    public double Y => _y * _tileSize;
+    public double X => _x * Size;
+    public double Y => _y * Size;
 
     public TileType Type { get; }
+
+    public double Size { get; }
 }

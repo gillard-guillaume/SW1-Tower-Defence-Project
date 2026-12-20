@@ -1,9 +1,51 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+        xmlns:game="using:TowerDefence.ViewModels.Game"
+        xmlns:map="using:TowerDefence.ViewModels.Map"
+        xmlns:converters="using:TowerDefence.Views.Converters"
         x:Class="TowerDefence.Views.MainWindowView"
-        Title="TowerDefence">
-    Welcome to Avalonia!
+        x:DataType="game:GameViewModel"
+        SizeToContent="WidthAndHeight"
+        Title="Tower Defence">
+
+    <!-- Objects created once and reused by name in this window -->
+    <Window.Resources>
+        <converters:TileTypeToBrushConverter x:Key="TileTypeToBrush" />
+    </Window.Resources>
+
+    <StackPanel>
+        <!-- Temporary, becomes the info bar later -->
+        <TextBlock Text="{Binding Gold}" />
+
+        <!-- The board: one rectangle per tile, placed at its pixel position -->
+        <ItemsControl ItemsSource="{Binding Tiles}"
+                      Width="{Binding BoardWidth}"
+                      Height="{Binding BoardHeight}">
+
+            <!-- A canvas places items at exact coordinates instead of stacking them -->
+            <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <Canvas />
+                </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+
+            <!-- Each item is wrapped in a ContentPresenter, the direct child of the canvas,
+                 so the position goes on that wrapper -->
+            <ItemsControl.Styles>
+                <Style Selector="ContentPresenter" x:DataType="map:TileViewModel">
+                    <Setter Property="Canvas.Left" Value="{Binding X}" />
+                    <Setter Property="Canvas.Top" Value="{Binding Y}" />
+                </Style>
+            </ItemsControl.Styles>
+
+            <!-- What is drawn for each tile -->
+            <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="map:TileViewModel">
+                    <Rectangle Width="{Binding Size}"
+                               Height="{Binding Size}"
+                               Fill="{Binding Type, Converter={StaticResource TileTypeToBrush}}" />
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+    </StackPanel>
 </Window>
