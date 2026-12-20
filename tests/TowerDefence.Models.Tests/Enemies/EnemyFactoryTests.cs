@@ -63,4 +63,27 @@ public class EnemyFactoryTests
         // Act + Assert: an enemy kind that has no stats
         Assert.Throws<ArgumentException>(() => factory.Create("troll"));
     }
+
+    [Fact]
+    public void Create_ArmouredKind_EnemyResistsDamage()
+    {
+        // Arrange: a tank resisting half of the damage
+        var stats = new EnemyStats(
+            Name: "tank",
+            Speed: 0.5,
+            MaxHealth: 30,
+            Bounty: 10,
+            DamageToBase: 5,
+            IsFlying: false,
+            DamageResistance: 0.5
+        );
+        var factory = new EnemyFactory([stats], MapLoader.Parse("S##B"));
+        var enemy = factory.Create("tank");
+
+        // Act
+        enemy.TakeDamage(4);
+
+        // Assert
+        Assert.Equal(28, enemy.Health);
+    }
 }

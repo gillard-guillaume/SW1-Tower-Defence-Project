@@ -5,7 +5,8 @@
     "maxHealth": 5,
     "bounty": 3,
     "damageToBase": 1,
-    "isFlying": false
+    "isFlying": false,
+    "slowResistance": 0.5
   },
   {
     "name": "tank",
@@ -13,7 +14,8 @@
     "maxHealth": 30,
     "bounty": 10,
     "damageToBase": 5,
-    "isFlying": false
+    "isFlying": false,
+    "damageResistance": 0.5
   },
   {
     "name": "flyer",

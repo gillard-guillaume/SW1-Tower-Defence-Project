@@ -141,4 +141,31 @@ public class EnemyModelTests
         // Assert: 1 tile while slowed + 2 tiles at normal speed = 3
         Assert.Equal(new Position(3, 0), enemy.Position);
     }
+
+    [Fact]
+    public void TakeDamage_HalfDamageResistance_LosesHalfTheDamage()
+    {
+        // Arrange: an armoured enemy that resists half of the damage
+        var enemy = SampleEnemies.At(maxHealth: 10, damageResistance: 0.5);
+
+        // Act
+        enemy.TakeDamage(4);
+
+        // Assert
+        Assert.Equal(8, enemy.Health);
+    }
+
+    [Fact]
+    public void Move_HalfSlowResistance_SlowedOnlyHalfAsMuch()
+    {
+        // Arrange: speed 1, slowed to half speed, but resists half of the slow
+        var enemy = SampleEnemies.At(speed: 1, slowResistance: 0.5);
+        enemy.SlowDown(speedFactor: 0.5, duration: 10);
+
+        // Act
+        enemy.Move(1);
+
+        // Assert: three quarters of its speed instead of half
+        Assert.Equal(0.75, enemy.Position.X);
+    }
 }

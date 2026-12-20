@@ -8,6 +8,8 @@ public class EnemyModel
     private readonly double _speed;
     private readonly IReadOnlyList<Position> _route;
     private readonly HealthPoints _healthPoints;
+    private readonly double _damageResistance;
+    private readonly double _slowResistance;
     private int _nextPointIndex = 1;
     private double _speedFactor = 1;
     private double _slowTimeLeft;
@@ -18,7 +20,9 @@ public class EnemyModel
         bool isFlying,
         int maxHealth,
         int bounty,
-        int damageToBase
+        int damageToBase,
+        double damageResistance = 0,
+        double slowResistance = 0
     )
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(speed);
@@ -26,6 +30,11 @@ public class EnemyModel
         ArgumentOutOfRangeException.ThrowIfLessThan(route.Count, 2);
         ArgumentOutOfRangeException.ThrowIfNegative(bounty);
         ArgumentOutOfRangeException.ThrowIfNegative(damageToBase);
+        // A resistance is a share between 0 (none) and 1 (immune)
+        ArgumentOutOfRangeException.ThrowIfNegative(damageResistance);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(damageResistance, 1);
+        ArgumentOutOfRangeException.ThrowIfNegative(slowResistance);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(slowResistance, 1);
 
         _speed = speed;
         _route = route;
@@ -34,6 +43,8 @@ public class EnemyModel
         Position = route[0];
         Bounty = bounty;
         DamageToBase = damageToBase;
+        _damageResistance = damageResistance;
+        _slowResistance = slowResistance;
     }
 
     public bool IsFlying { get; }
@@ -62,11 +73,12 @@ public class EnemyModel
     public int Bounty { get; }
     public int DamageToBase { get; }
 
-    public void TakeDamage(int amount) => _healthPoints.TakeDamage(amount);
+    public void TakeDamage(int amount) =>
+        _healthPoints.TakeDamage((int)Math.Round(amount * (1 - _damageResistance)));
 
     public void SlowDown(double speedFactor, double duration)
     {
-        _speedFactor = speedFactor;
+        _speedFactor = 1 - (1 - speedFactor) * (1 - _slowResistance);
         _slowTimeLeft = duration;
     }
 

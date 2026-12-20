@@ -17,6 +17,8 @@ public class TowerViewModel : ViewModelBase
 
     public double Y => _tower.Position.Y * _tileSize;
 
+    public string Name => _tower.Stats.Name;
+
     public int Level => _tower.Level;
 
     // Null at the last level: the view then shows no price

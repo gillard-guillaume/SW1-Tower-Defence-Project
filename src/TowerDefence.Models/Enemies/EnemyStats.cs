@@ -7,11 +7,15 @@ namespace TowerDefence.Models.Enemies;
 /// <param name="Bounty">Gold earned when the enemy is killed</param>
 /// <param name="DamageToBase">Damage dealt to the home base when the enemy reaches it</param>
 /// <param name="IsFlying">Whether the enemy flies over the path</param>
+/// <param name="DamageResistance">Share of the damage the enemy ignores, from 0 to 1</param>
+/// <param name="SlowResistance">Share of a slow the enemy ignores, from 0 to 1</param>
 public record EnemyStats(
     string Name,
     double Speed,
     int MaxHealth,
     int Bounty,
     int DamageToBase,
-    bool IsFlying
+    bool IsFlying,
+    double DamageResistance = 0,
+    double SlowResistance = 0
 );

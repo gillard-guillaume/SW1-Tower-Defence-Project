@@ -26,7 +26,9 @@ public class EnemyFactory : IEnemyFactory
             isFlying: stats.IsFlying,
             maxHealth: stats.MaxHealth,
             bounty: stats.Bounty,
-            damageToBase: stats.DamageToBase
+            damageToBase: stats.DamageToBase,
+            damageResistance: stats.DamageResistance,
+            slowResistance: stats.SlowResistance
         );
     }
 }
