@@ -130,4 +130,23 @@ public class GameViewModelTests
         Assert.Contains(nameof(GameViewModel.Gold), changedProperties);
         Assert.Contains(nameof(GameViewModel.BaseHealth), changedProperties);
     }
+
+    [Fact]
+    public void Update_BaseDestroyed_ShowsGameOver()
+    {
+        // Arrange
+        var game = SampleGames.Create(baseHealth: 1);
+        var viewModel = new GameViewModel(game, MapLoader.Parse("S##B"), tileSize: 32);
+        game.AddEnemy(SampleEnemies.At());
+        var changedProperties = new List<string?>();
+        viewModel.PropertyChanged += (_, e) => changedProperties.Add(e.PropertyName);
+
+        // Act: a long tick, the enemy reaches the base and destroys it
+        viewModel.Update(10);
+
+        // Assert
+        Assert.Contains(nameof(GameViewModel.IsGameOver), changedProperties);
+        Assert.True(viewModel.IsGameOver);
+        Assert.Equal("Game over", viewModel.GameOverMessage);
+    }
 }

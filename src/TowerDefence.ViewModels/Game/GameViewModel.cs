@@ -25,6 +25,8 @@ public class GameViewModel : ViewModelBase
         _game = game;
         _tileSize = tileSize;
         Tiles = CreateTiles(map, tileSize);
+        // += subscribes: OnStateChanged runs each time the game raises StateChanged
+        _game.StateChanged += OnStateChanged;
     }
 
     public IReadOnlyList<TileViewModel> Tiles { get; }
@@ -36,6 +38,10 @@ public class GameViewModel : ViewModelBase
     public int Gold => _game.Player.Gold;
 
     public int BaseHealth => _game.HomeBase.Health;
+
+    public bool IsGameOver => _game.State != GameState.Running;
+
+    public string GameOverMessage => (_game.State == GameState.Won) ? "You win!" : "Game over";
 
     public void Update(double deltaTime)
     {
@@ -106,5 +112,11 @@ public class GameViewModel : ViewModelBase
             _towerViewModels.Add(tower, towerViewModel);
             Towers.Add(towerViewModel);
         }
+    }
+
+    private void OnStateChanged(object? sender, GameState state)
+    {
+        OnPropertyChanged(nameof(IsGameOver));
+        OnPropertyChanged(nameof(GameOverMessage));
     }
 }
