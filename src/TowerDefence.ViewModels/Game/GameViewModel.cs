@@ -16,6 +16,7 @@ public partial class GameViewModel : ViewModelBase
     private readonly GameModel _game;
     private readonly double _tileSize;
     private TowerStats? _selectedTowerKind;
+    private TowerViewModel? _selectedTower;
 
     // Links each enemy of the game to its view model, to know which ones are new
     private readonly Dictionary<EnemyModel, EnemyViewModel> _enemyViewModels = [];
@@ -70,6 +71,13 @@ public partial class GameViewModel : ViewModelBase
         private set => SetProperty(ref _selectedTowerKind, value);
     }
 
+    // The tower the player clicked, the upgrade and sell buttons act on it
+    public TowerViewModel? SelectedTower
+    {
+        get => _selectedTower;
+        private set => SetProperty(ref _selectedTower, value);
+    }
+
     public void Update(double deltaTime)
     {
         _game.Update(deltaTime);
@@ -108,6 +116,35 @@ public partial class GameViewModel : ViewModelBase
 
         _game.TryBuildTower(SelectedTowerKind, new Position(tile.Column, tile.Row));
     }
+
+    [RelayCommand]
+    private void SelectTower(TowerViewModel tower) => SelectedTower = tower;
+
+    [RelayCommand]
+    private void UpgradeSelectedTower()
+    {
+        if (SelectedTower is null)
+            return;
+
+        _game.TryUpgradeTower(ModelOf(SelectedTower));
+        SelectedTower.Refresh();
+    }
+
+    [RelayCommand]
+    private void SellSelectedTower()
+    {
+        if (SelectedTower is null)
+            return;
+
+        TowerModel tower = ModelOf(SelectedTower);
+        _game.SellTower(tower);
+        Towers.Remove(SelectedTower);
+        _towerViewModels.Remove(tower);
+        SelectedTower = null;
+    }
+
+    private TowerModel ModelOf(TowerViewModel towerViewModel) =>
+        _towerViewModels.Single(pair => pair.Value == towerViewModel).Key;
 
     private void RemoveGoneEnemies()
     {

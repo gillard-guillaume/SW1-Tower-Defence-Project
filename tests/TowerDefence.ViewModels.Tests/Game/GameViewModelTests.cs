@@ -245,4 +245,69 @@ public class GameViewModelTests
         Assert.Single(viewModel.Towers);
         Assert.Equal(50, viewModel.Gold);
     }
+
+    [Fact]
+    public void UpgradeSelectedTowerCommand_EnoughGold_RaisesItsLevel()
+    {
+        // Arrange: 100 gold, an archer built for 50 then selected, upgrade costs 30
+        var map = MapLoader.Parse(
+            """
+            S##B
+            ....
+            """
+        );
+        var archer = SampleTowerStats.Create(cost: 50, upgradeCost: 30);
+        var viewModel = new GameViewModel(
+            SampleGames.Create(startingGold: 100),
+            map,
+            towerKinds: [archer],
+            tileSize: 32
+        );
+        viewModel.SelectTowerKindCommand.Execute(archer);
+        viewModel.BuildTowerCommand.Execute(
+            viewModel.Tiles.Single(tile => (tile.Column == 0) && (tile.Row == 1))
+        );
+        viewModel.Update(0.1);
+        viewModel.SelectTowerCommand.Execute(viewModel.Towers[0]);
+
+        // Act
+        viewModel.UpgradeSelectedTowerCommand.Execute(null);
+
+        // Assert
+        Assert.Equal(2, viewModel.Towers[0].Level);
+        Assert.Equal(20, viewModel.Gold);
+    }
+
+    [Fact]
+    public void SellSelectedTowerCommand_SelectedTower_RemovesItAndRefunds()
+    {
+        // Arrange: 100 gold, an archer built for 50 then selected
+        var map = MapLoader.Parse(
+            """
+            S##B
+            ....
+            """
+        );
+        var archer = SampleTowerStats.Create(cost: 50);
+        var viewModel = new GameViewModel(
+            SampleGames.Create(startingGold: 100),
+            map,
+            towerKinds: [archer],
+            tileSize: 32
+        );
+        viewModel.SelectTowerKindCommand.Execute(archer);
+        viewModel.BuildTowerCommand.Execute(
+            viewModel.Tiles.Single(tile => (tile.Column == 0) && (tile.Row == 1))
+        );
+        viewModel.Update(0.1);
+        viewModel.SelectTowerCommand.Execute(viewModel.Towers[0]);
+
+        // Act
+        viewModel.SellSelectedTowerCommand.Execute(null);
+
+        // Assert: 50 left + 50 / 2 back, and nothing selected anymore
+        Assert.Empty(viewModel.Towers);
+        Assert.Equal(75, viewModel.Gold);
+        Assert.Null(viewModel.SelectedTower);
+    }
 }
