@@ -154,4 +154,18 @@ public class EnemyModelTests
         // Assert
         Assert.Equal(8, enemy.Health);
     }
+
+    [Fact]
+    public void Move_HalfSlowResistance_SlowedOnlyHalfAsMuch()
+    {
+        // Arrange: speed 1, slowed to half speed, but resists half of the slow
+        var enemy = SampleEnemies.At(speed: 1, slowResistance: 0.5);
+        enemy.SlowDown(speedFactor: 0.5, duration: 10);
+
+        // Act
+        enemy.Move(1);
+
+        // Assert: three quarters of its speed instead of half
+        Assert.Equal(0.75, enemy.Position.X);
+    }
 }

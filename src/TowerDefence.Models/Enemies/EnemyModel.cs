@@ -9,6 +9,7 @@ public class EnemyModel
     private readonly IReadOnlyList<Position> _route;
     private readonly HealthPoints _healthPoints;
     private readonly double _damageResistance;
+    private readonly double _slowResistance;
     private int _nextPointIndex = 1;
     private double _speedFactor = 1;
     private double _slowTimeLeft;
@@ -20,7 +21,8 @@ public class EnemyModel
         int maxHealth,
         int bounty,
         int damageToBase,
-        double damageResistance = 0
+        double damageResistance = 0,
+        double slowResistance = 0
     )
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(speed);
@@ -31,6 +33,8 @@ public class EnemyModel
         // A resistance is a share between 0 (none) and 1 (immune)
         ArgumentOutOfRangeException.ThrowIfNegative(damageResistance);
         ArgumentOutOfRangeException.ThrowIfGreaterThan(damageResistance, 1);
+        ArgumentOutOfRangeException.ThrowIfNegative(slowResistance);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(slowResistance, 1);
 
         _speed = speed;
         _route = route;
@@ -40,6 +44,7 @@ public class EnemyModel
         Bounty = bounty;
         DamageToBase = damageToBase;
         _damageResistance = damageResistance;
+        _slowResistance = slowResistance;
     }
 
     public bool IsFlying { get; }
@@ -73,7 +78,7 @@ public class EnemyModel
 
     public void SlowDown(double speedFactor, double duration)
     {
-        _speedFactor = speedFactor;
+        _speedFactor = 1 - (1 - speedFactor) * (1 - _slowResistance);
         _slowTimeLeft = duration;
     }
 
