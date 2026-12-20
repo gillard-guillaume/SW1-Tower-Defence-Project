@@ -1,0 +1,15 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:enemies="using:TowerDefence.ViewModels.Enemies"
+    x:Class="TowerDefence.Views.Enemies.EnemyView"
+    x:DataType="enemies:EnemyViewModel">
+
+    <!-- A circle centred in a tile-sized cell, with the enemy's health on it -->
+    <Grid Width="48" Height="48">
+        <Ellipse Width="30" Height="30" Fill="DarkSlateGray" />
+        <TextBlock Text="{Binding Health}"
+            Foreground="White"
+            HorizontalAlignment="Center"
+            VerticalAlignment="Center" />
+    </Grid>
+</UserControl>
