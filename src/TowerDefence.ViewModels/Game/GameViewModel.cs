@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using CommunityToolkit.Mvvm.Input;
 using TowerDefence.Models.Enemies;
 using TowerDefence.Models.Game;
 using TowerDefence.Models.Map;
@@ -9,10 +10,12 @@ using TowerDefence.ViewModels.Towers;
 
 namespace TowerDefence.ViewModels.Game;
 
-public class GameViewModel : ViewModelBase
+// partial: the toolkit generates the other half, with the commands
+public partial class GameViewModel : ViewModelBase
 {
     private readonly GameModel _game;
     private readonly double _tileSize;
+    private TowerStats? _selectedTowerKind;
 
     // Links each enemy of the game to its view model, to know which ones are new
     private readonly Dictionary<EnemyModel, EnemyViewModel> _enemyViewModels = [];
@@ -20,21 +23,28 @@ public class GameViewModel : ViewModelBase
     // Links each tower of the game to its view model, to know which ones are new
     private readonly Dictionary<TowerModel, TowerViewModel> _towerViewModels = [];
 
-    public GameViewModel(GameModel game, MapModel map, double tileSize)
+    public GameViewModel(
+        GameModel game,
+        MapModel map,
+        IReadOnlyList<TowerStats> towerKinds,
+        double tileSize
+    )
     {
         _game = game;
         _tileSize = tileSize;
         Tiles = CreateTiles(map, tileSize);
         BoardWidth = map.Width * tileSize;
         BoardHeight = map.Height * tileSize;
+        TowerKinds = towerKinds;
 
         // += subscribes: OnStateChanged runs each time the game raises StateChanged
         _game.StateChanged += OnStateChanged;
     }
 
+    // The map never changes: a plain list is enough, no need to notify the view
     public IReadOnlyList<TileViewModel> Tiles { get; }
 
-    // Size of the board in pixels
+    // Size of the board in pixels, so the view gives the canvas the right size
     public double BoardWidth { get; }
     public double BoardHeight { get; }
 
@@ -49,6 +59,16 @@ public class GameViewModel : ViewModelBase
     public bool IsGameEnded => _game.State != GameState.Running;
 
     public string GameEndedMessage => (_game.State == GameState.Won) ? "You win!" : "Game over";
+
+    // The kinds of towers the player can buy, shown as shop buttons
+    public IReadOnlyList<TowerStats> TowerKinds { get; }
+
+    // The kind the next click on a tile builds, null until the player picks one
+    public TowerStats? SelectedTowerKind
+    {
+        get => _selectedTowerKind;
+        private set => SetProperty(ref _selectedTowerKind, value);
+    }
 
     public void Update(double deltaTime)
     {
@@ -74,6 +94,10 @@ public class GameViewModel : ViewModelBase
 
         return tiles;
     }
+
+    // [RelayCommand] generates SelectTowerKindCommand, which the shop buttons call
+    [RelayCommand]
+    private void SelectTowerKind(TowerStats towerKind) => SelectedTowerKind = towerKind;
 
     private void RemoveGoneEnemies()
     {
@@ -121,6 +145,7 @@ public class GameViewModel : ViewModelBase
         }
     }
 
+    // The game is won or lost: the view shows the end screen
     private void OnStateChanged(object? sender, GameState state)
     {
         OnPropertyChanged(nameof(IsGameEnded));

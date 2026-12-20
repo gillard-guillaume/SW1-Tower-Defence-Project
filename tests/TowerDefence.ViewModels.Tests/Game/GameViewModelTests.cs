@@ -21,7 +21,7 @@ public class GameViewModelTests
         );
 
         // Act
-        var viewModel = new GameViewModel(SampleGames.Create(), map, tileSize: 32);
+        var viewModel = new GameViewModel(SampleGames.Create(), map, towerKinds: [], tileSize: 32);
 
         // Assert: 12 tiles, and the base tile is at its place in pixels
         Assert.Equal(12, viewModel.Tiles.Count);
@@ -31,11 +31,36 @@ public class GameViewModelTests
     }
 
     [Fact]
+    public void BoardSize_FourByThreeMap_IsConvertedToPixels()
+    {
+        // Arrange: 4 columns, 3 rows
+        var map = MapLoader.Parse(
+            """
+            S#..
+            .#..
+            .##B
+            """
+        );
+
+        // Act
+        var viewModel = new GameViewModel(SampleGames.Create(), map, towerKinds: [], tileSize: 32);
+
+        // Assert
+        Assert.Equal(128, viewModel.BoardWidth);
+        Assert.Equal(96, viewModel.BoardHeight);
+    }
+
+    [Fact]
     public void Update_NewEnemyInGame_AddsItsViewModelOnce()
     {
         // Arrange
         var game = SampleGames.Create();
-        var viewModel = new GameViewModel(game, MapLoader.Parse("S##B"), tileSize: 32);
+        var viewModel = new GameViewModel(
+            game,
+            MapLoader.Parse("S##B"),
+            towerKinds: [],
+            tileSize: 32
+        );
         game.AddEnemy(SampleEnemies.At());
 
         // Act: two ticks, the enemy must not be added twice
@@ -51,7 +76,12 @@ public class GameViewModelTests
     {
         // Arrange: a first tick creates the enemy view model
         var game = SampleGames.Create();
-        var viewModel = new GameViewModel(game, MapLoader.Parse("S##B"), tileSize: 32);
+        var viewModel = new GameViewModel(
+            game,
+            MapLoader.Parse("S##B"),
+            towerKinds: [],
+            tileSize: 32
+        );
         game.AddEnemy(SampleEnemies.At());
         viewModel.Update(0.1);
         var changedProperties = new List<string?>();
@@ -69,7 +99,12 @@ public class GameViewModelTests
     {
         // Arrange: a first tick creates the enemy view model
         var game = SampleGames.Create();
-        var viewModel = new GameViewModel(game, MapLoader.Parse("S##B"), tileSize: 32);
+        var viewModel = new GameViewModel(
+            game,
+            MapLoader.Parse("S##B"),
+            towerKinds: [],
+            tileSize: 32
+        );
         game.AddEnemy(SampleEnemies.At());
         viewModel.Update(0.1);
 
@@ -85,7 +120,12 @@ public class GameViewModelTests
     {
         // Arrange
         var game = SampleGames.Create();
-        var viewModel = new GameViewModel(game, MapLoader.Parse("S##B"), tileSize: 32);
+        var viewModel = new GameViewModel(
+            game,
+            MapLoader.Parse("S##B"),
+            towerKinds: [],
+            tileSize: 32
+        );
         game.AddTower(SampleTowers.At());
 
         // Act: two ticks, the tower must not be added twice
@@ -103,6 +143,7 @@ public class GameViewModelTests
         var viewModel = new GameViewModel(
             SampleGames.Create(baseHealth: 20, startingGold: 50),
             MapLoader.Parse("S##B"),
+            towerKinds: [],
             tileSize: 32
         );
 
@@ -118,6 +159,7 @@ public class GameViewModelTests
         var viewModel = new GameViewModel(
             SampleGames.Create(),
             MapLoader.Parse("S##B"),
+            towerKinds: [],
             tileSize: 32
         );
         var changedProperties = new List<string?>();
@@ -136,7 +178,12 @@ public class GameViewModelTests
     {
         // Arrange
         var game = SampleGames.Create(baseHealth: 1);
-        var viewModel = new GameViewModel(game, MapLoader.Parse("S##B"), tileSize: 32);
+        var viewModel = new GameViewModel(
+            game,
+            MapLoader.Parse("S##B"),
+            towerKinds: [],
+            tileSize: 32
+        );
         game.AddEnemy(SampleEnemies.At());
         var changedProperties = new List<string?>();
         viewModel.PropertyChanged += (_, e) => changedProperties.Add(e.PropertyName);
@@ -151,22 +198,21 @@ public class GameViewModelTests
     }
 
     [Fact]
-    public void BoardSize_FourByThreeMap_IsConvertedToPixels()
+    public void SelectTowerKindCommand_TowerKind_BecomesTheSelectedOne()
     {
-        // Arrange: 4 columns, 3 rows
-        var map = MapLoader.Parse(
-            """
-            S#..
-            .#..
-            .##B
-            """
+        // Arrange
+        var archer = SampleTowerStats.Create();
+        var viewModel = new GameViewModel(
+            SampleGames.Create(),
+            MapLoader.Parse("S##B"),
+            towerKinds: [archer],
+            tileSize: 32
         );
 
         // Act
-        var viewModel = new GameViewModel(SampleGames.Create(), map, tileSize: 32);
+        viewModel.SelectTowerKindCommand.Execute(archer);
 
         // Assert
-        Assert.Equal(128, viewModel.BoardWidth);
-        Assert.Equal(96, viewModel.BoardHeight);
+        Assert.Equal(archer, viewModel.SelectedTowerKind);
     }
 }
