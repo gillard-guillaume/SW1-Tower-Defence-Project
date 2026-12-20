@@ -252,4 +252,21 @@ public class GameModelTests
         Assert.Equal(2, tower.Level);
         Assert.Equal(20, game.Player.Gold);
     }
+
+    [Fact]
+    public void SellTower_UpgradedTower_RemovesItAndRefundsHalfItsCost()
+    {
+        // Arrange: 100 gold, built for 50 and upgraded for 30, so 20 left and 80 spent
+        var game = SampleGames.Create(startingGold: 100);
+        game.TryBuildTower(SampleTowerStats.Create(cost: 50, upgradeCost: 30), new(0, 1));
+        TowerModel tower = game.Towers[0];
+        game.TryUpgradeTower(tower);
+
+        // Act
+        game.SellTower(tower);
+
+        // Assert: 20 + 80 / 2
+        Assert.Empty(game.Towers);
+        Assert.Equal(60, game.Player.Gold);
+    }
 }

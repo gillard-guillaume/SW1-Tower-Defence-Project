@@ -42,12 +42,15 @@ public class TowerModel
 
     public Position Position { get; }
 
+    private TowerLevel CurrentLevel => _towerStats.Levels[Level - 1];
+    private double ReloadTime => 1 / CurrentLevel.FireRate;
+
     // Null at last level
     public TowerLevel? NextLevel =>
         (Level < _towerStats.Levels.Count) ? _towerStats.Levels[Level] : null;
 
-    private TowerLevel CurrentLevel => _towerStats.Levels[Level - 1];
-    private double ReloadTime => 1 / CurrentLevel.FireRate;
+    // Gold spent on the tower so far
+    public int TotalCost => _towerStats.Levels.Take(Level).Sum(level => level.Cost);
 
     public void Update(double deltaTime, IReadOnlyList<EnemyModel> enemies)
     {
