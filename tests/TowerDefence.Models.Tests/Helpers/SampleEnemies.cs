@@ -13,7 +13,8 @@ public static class SampleEnemies
         double speed = 1,
         bool isFlying = false,
         int bounty = 0,
-        int damageToBase = 1
+        int damageToBase = 1,
+        double damageResistance = 0
     ) =>
         new(
             speed: speed,
@@ -21,7 +22,8 @@ public static class SampleEnemies
             isFlying: isFlying,
             maxHealth: maxHealth,
             bounty: bounty,
-            damageToBase: damageToBase
+            damageToBase: damageToBase,
+            damageResistance: damageResistance
         );
 
     // Builds an enemy following the given route, starting on its first point
