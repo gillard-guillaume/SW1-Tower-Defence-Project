@@ -4,6 +4,15 @@
     "map": "valley",
     "startingGold": 100,
     "baseHealth": 20,
-    "waves": ["runners", "runners-and-tank", "tanks-and-flyers"]
+    "waves": [
+      "runners",
+      "more-runners",
+      "runners-and-tanks",
+      "first-flyers",
+      "tank-column",
+      "mixed",
+      "air-raid",
+      "final-assault"
+    ]
   }
 ]
