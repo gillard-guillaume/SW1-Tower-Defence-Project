@@ -23,4 +23,17 @@ public class FreezeSpellTests
         Assert.Equal(0.1, first.Position.X, precision: 5);
         Assert.Equal(2.1, second.Position.X, precision: 5);
     }
+
+    [Fact]
+    public void TryCast_JustCast_RefusesUntilCooledDown()
+    {
+        // Arrange: the spell was just cast
+        var spell = new FreezeSpell();
+        spell.TryCast([]);
+
+        // Act + Assert: refused right away, accepted once the cooldown is over
+        Assert.False(spell.TryCast([]));
+        spell.Update(20);
+        Assert.True(spell.TryCast([]));
+    }
 }
