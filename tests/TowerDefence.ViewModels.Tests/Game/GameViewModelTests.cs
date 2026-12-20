@@ -110,4 +110,24 @@ public class GameViewModelTests
         Assert.Equal(50, viewModel.Gold);
         Assert.Equal(20, viewModel.BaseHealth);
     }
+
+    [Fact]
+    public void Update_AnyTick_NotifiesGoldAndBaseHealthChanged()
+    {
+        // Arrange
+        var viewModel = new GameViewModel(
+            SampleGames.Create(),
+            MapLoader.Parse("S##B"),
+            tileSize: 32
+        );
+        var changedProperties = new List<string?>();
+        viewModel.PropertyChanged += (_, e) => changedProperties.Add(e.PropertyName);
+
+        // Act
+        viewModel.Update(0.1);
+
+        // Assert
+        Assert.Contains(nameof(GameViewModel.Gold), changedProperties);
+        Assert.Contains(nameof(GameViewModel.BaseHealth), changedProperties);
+    }
 }

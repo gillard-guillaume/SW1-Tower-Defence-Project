@@ -44,6 +44,8 @@ public class GameViewModel : ViewModelBase
         AddNewEnemies();
         RefreshEnemies();
         AddNewTowers();
+        OnPropertyChanged(nameof(Gold));
+        OnPropertyChanged(nameof(BaseHealth));
     }
 
     // One tile view model per square, read from the map
