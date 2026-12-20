@@ -2,6 +2,7 @@ using System.Text.Json;
 using TowerDefence.Models.Enemies;
 using TowerDefence.Models.Game;
 using TowerDefence.Models.Map;
+using TowerDefence.Models.Towers;
 using TowerDefence.Models.Waves;
 
 namespace TowerDefence.Models.Data;
@@ -16,11 +17,12 @@ public static class GameLoader
         RespectRequiredConstructorParameters = true,
     };
 
-    public static (MapModel Map, GameModel Game) Load(
+    public static (MapModel Map, GameModel Game, IReadOnlyList<TowerStats> Towers) Load(
         string enemiesJson,
         string mapsJson,
         string wavesJson,
         string levelsJson,
+        string towersJson,
         string levelName,
         string playerName
     )
@@ -51,7 +53,7 @@ public static class GameLoader
             new PlayerModel(playerName, levelSettings.StartingGold)
         );
 
-        return (map, game);
+        return (map, game, Parse<TowerStats>(towersJson));
     }
 
     // Generic method: T is chosen by the caller, Parse<LevelSettings> reads a list of levels

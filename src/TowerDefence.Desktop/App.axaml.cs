@@ -42,11 +42,12 @@ public partial class App : Application
     {
         string folder = Path.Combine(AppContext.BaseDirectory, "GameData");
 
-        var (map, game) = GameLoader.Load(
+        var (map, game, towers) = GameLoader.Load(
             File.ReadAllText(Path.Combine(folder, "enemies.json")),
             File.ReadAllText(Path.Combine(folder, "maps.json")),
             File.ReadAllText(Path.Combine(folder, "waves.json")),
             File.ReadAllText(Path.Combine(folder, "levels.json")),
+            File.ReadAllText(Path.Combine(folder, "towers.json")),
             FirstLevel,
             DefaultPlayerName
         );

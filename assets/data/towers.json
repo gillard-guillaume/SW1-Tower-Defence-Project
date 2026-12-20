@@ -1,0 +1,68 @@
+[
+  {
+    "name": "archer",
+    "canTargetFlyingEnemies": true,
+    "attackEffect": "damage",
+    "levels": [
+      { "cost": 50, "range": 3, "fireRate": 1, "damage": 3 },
+      { "cost": 40, "range": 3.5, "fireRate": 1.5, "damage": 4 },
+      { "cost": 60, "range": 4, "fireRate": 2, "damage": 6 }
+    ]
+  },
+  {
+    "name": "grenadier",
+    "canTargetFlyingEnemies": false,
+    "attackEffect": "damage",
+    "levels": [
+      {
+        "cost": 80,
+        "range": 2.5,
+        "fireRate": 0.5,
+        "damage": 6,
+        "areaRadius": 1
+      },
+      {
+        "cost": 60,
+        "range": 2.5,
+        "fireRate": 0.6,
+        "damage": 9,
+        "areaRadius": 1.2
+      },
+      {
+        "cost": 90,
+        "range": 3,
+        "fireRate": 0.7,
+        "damage": 14,
+        "areaRadius": 1.5
+      }
+    ]
+  },
+  {
+    "name": "ice-wizard",
+    "canTargetFlyingEnemies": true,
+    "attackEffect": "slow",
+    "levels": [
+      {
+        "cost": 60,
+        "range": 3,
+        "fireRate": 1,
+        "slowFactor": 0.6,
+        "slowDuration": 1.5
+      },
+      {
+        "cost": 40,
+        "range": 3.5,
+        "fireRate": 1,
+        "slowFactor": 0.5,
+        "slowDuration": 2
+      },
+      {
+        "cost": 60,
+        "range": 4,
+        "fireRate": 1.2,
+        "slowFactor": 0.4,
+        "slowDuration": 2.5
+      }
+    ]
+  }
+]
