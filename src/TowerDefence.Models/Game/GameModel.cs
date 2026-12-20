@@ -1,4 +1,5 @@
 using TowerDefence.Models.Enemies;
+using TowerDefence.Models.Map;
 using TowerDefence.Models.Towers;
 using TowerDefence.Models.Waves;
 
@@ -6,13 +7,20 @@ namespace TowerDefence.Models.Game;
 
 public class GameModel
 {
+    private readonly MapModel _map;
     private readonly List<EnemyModel> _enemies = [];
     private readonly List<TowerModel> _towers = [];
     private readonly IReadOnlyList<Wave> _waves;
     private int _currentWaveIndex;
 
-    public GameModel(IReadOnlyList<Wave> waves, HomeBaseModel homeBase, PlayerModel player)
+    public GameModel(
+        MapModel map,
+        IReadOnlyList<Wave> waves,
+        HomeBaseModel homeBase,
+        PlayerModel player
+    )
     {
+        _map = map;
         _waves = waves;
         HomeBase = homeBase;
         Player = player;
@@ -46,6 +54,44 @@ public class GameModel
     public void AddEnemy(EnemyModel enemy) => _enemies.Add(enemy);
 
     public void AddTower(TowerModel tower) => _towers.Add(tower);
+
+    public bool TryBuildTower(TowerStats towerStats, Position position)
+    {
+        // Check if can build at location before trying to spend gold
+        if (_map.GetTileAt((int)position.X, (int)position.Y) != TileType.Buildable)
+            return false;
+
+        if (_towers.Any(tower => tower.Position == position))
+            return false;
+
+        if (!Player.TrySpendGold(towerStats.Levels[0].Cost))
+            return false;
+
+        _towers.Add(TowerFactory.Create(towerStats, position));
+        return true;
+    }
+
+    public bool TryUpgradeTower(TowerModel tower)
+    {
+        // If last level reached: no upgrade, otherwise nextLevel holds the level to buy
+        if (tower.NextLevel is not TowerLevel nextLevel)
+            return false;
+
+        if (!Player.TrySpendGold(nextLevel.Cost))
+            return false;
+
+        tower.Upgrade(TowerFactory.CreateAttackEffect(tower.Stats.AttackEffect, nextLevel));
+        return true;
+    }
+
+    // Selling gives 50% refund on total cost
+    public void SellTower(TowerModel tower)
+    {
+        if (!_towers.Remove(tower))
+            throw new ArgumentException("The tower is not in the game", nameof(tower));
+
+        Player.EarnGold(tower.TotalCost / 2);
+    }
 
     public void Update(double deltaTime)
     {

@@ -6,14 +6,16 @@ namespace TowerDefence.ViewModels.Tests.Helpers;
 
 public static class SampleTowers
 {
-    // Builds a tower standing on tile (x, y)
     public static TowerModel At(double x = 0, double y = 0) =>
         new(
-            range: 3,
-            canTargetFlying: true,
-            fireRate: 1,
-            targeting: new ClosestTargeting(),
-            effect: new DamageEffect(damage: 4),
+            towerStats: new TowerStats(
+                Name: "sample",
+                CanTargetFlyingEnemies: true,
+                AttackEffect: "damage",
+                Levels: [new TowerLevel(Cost: 0, Range: 3, FireRate: 1)]
+            ),
+            targetingStrategy: new ClosestTargeting(),
+            attackEffect: new DamageEffect(damage: 4),
             position: new(x, y)
         );
 }

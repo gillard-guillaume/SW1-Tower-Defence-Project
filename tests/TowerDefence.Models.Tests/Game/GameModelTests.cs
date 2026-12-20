@@ -1,5 +1,6 @@
 using TowerDefence.Models.Game;
 using TowerDefence.Models.Tests.Helpers;
+using TowerDefence.Models.Towers;
 using TowerDefence.Models.Towers.AttackEffects;
 
 namespace TowerDefence.Models.Tests.Game;
@@ -25,7 +26,7 @@ public class GameModelTests
     public void Update_EnemyInTowerRange_TowerDamagesEnemy()
     {
         // Arrange: tower at (0, 0) with range 3 and 4 damage, enemy 2 tiles away
-        var tower = SampleTowers.AtOrigin(range: 3, effect: new DamageEffect(damage: 4));
+        var tower = SampleTowers.AtOrigin(range: 3, attackEffect: new DamageEffect(damage: 4));
         var enemy = SampleEnemies.At(x: 2, maxHealth: 10);
         var game = SampleGames.Create();
         game.AddEnemy(enemy);
@@ -42,7 +43,7 @@ public class GameModelTests
     public void Update_EnemyKilled_RemovedFromGame()
     {
         // Arrange: tower deals 4 damage, enemy has 4 health
-        var tower = SampleTowers.AtOrigin(range: 3, effect: new DamageEffect(damage: 4));
+        var tower = SampleTowers.AtOrigin(range: 3, attackEffect: new DamageEffect(damage: 4));
         var enemy = SampleEnemies.At(x: 2, maxHealth: 4);
         var game = SampleGames.Create();
         game.AddEnemy(enemy);
@@ -59,7 +60,7 @@ public class GameModelTests
     public void Update_EnemyKilled_PlayerEarnsBounty()
     {
         // Arrange: tower kills the enemy in one shot, enemy is worth 5 gold
-        var tower = SampleTowers.AtOrigin(range: 3, effect: new DamageEffect(damage: 4));
+        var tower = SampleTowers.AtOrigin(range: 3, attackEffect: new DamageEffect(damage: 4));
         var enemy = SampleEnemies.At(x: 2, maxHealth: 4, bounty: 5);
         var game = SampleGames.Create(startingGold: 0);
         game.AddEnemy(enemy);
@@ -172,5 +173,100 @@ public class GameModelTests
 
         // Assert
         Assert.True(gameWon);
+    }
+
+    [Fact]
+    public void TryBuildTower_BuildableTileAndEnoughGold_BuildsItAndPays()
+    {
+        // Arrange: 100 gold, a tower costing 50, tile (0, 1) is buildable
+        var game = SampleGames.Create(startingGold: 100);
+
+        // Act
+        bool built = game.TryBuildTower(SampleTowerStats.Create(cost: 50), new(0, 1));
+
+        // Assert
+        Assert.True(built);
+        Assert.Single(game.Towers);
+        Assert.Equal(50, game.Player.Gold);
+    }
+
+    [Fact]
+    public void TryBuildTower_PathTile_BuildsNothing()
+    {
+        // Arrange: tile (1, 0) is on the path
+        var game = SampleGames.Create(startingGold: 100);
+
+        // Act
+        bool built = game.TryBuildTower(SampleTowerStats.Create(), new(1, 0));
+
+        // Assert
+        Assert.False(built);
+        Assert.Empty(game.Towers);
+        Assert.Equal(100, game.Player.Gold);
+    }
+
+    [Fact]
+    public void TryBuildTower_TileAlreadyTaken_BuildsNothing()
+    {
+        // Arrange: a first tower on (0, 1)
+        var game = SampleGames.Create(startingGold: 100);
+        game.TryBuildTower(SampleTowerStats.Create(cost: 50), new(0, 1));
+
+        // Act
+        bool built = game.TryBuildTower(SampleTowerStats.Create(cost: 50), new(0, 1));
+
+        // Assert
+        Assert.False(built);
+        Assert.Single(game.Towers);
+        Assert.Equal(50, game.Player.Gold);
+    }
+
+    [Fact]
+    public void TryBuildTower_NotEnoughGold_BuildsNothing()
+    {
+        // Arrange: 30 gold for a tower costing 50
+        var game = SampleGames.Create(startingGold: 30);
+
+        // Act
+        bool built = game.TryBuildTower(SampleTowerStats.Create(cost: 50), new(0, 1));
+
+        // Assert
+        Assert.False(built);
+        Assert.Empty(game.Towers);
+        Assert.Equal(30, game.Player.Gold);
+    }
+
+    [Fact]
+    public void TryUpgradeTower_EnoughGold_RaisesItsLevelAndPays()
+    {
+        // Arrange: 100 gold, a tower costing 50 and 30 to upgrade
+        var game = SampleGames.Create(startingGold: 100);
+        game.TryBuildTower(SampleTowerStats.Create(cost: 50, upgradeCost: 30), new(0, 1));
+        TowerModel tower = game.Towers[0];
+
+        // Act
+        bool upgraded = game.TryUpgradeTower(tower);
+
+        // Assert
+        Assert.True(upgraded);
+        Assert.Equal(2, tower.Level);
+        Assert.Equal(20, game.Player.Gold);
+    }
+
+    [Fact]
+    public void SellTower_UpgradedTower_RemovesItAndRefundsHalfItsCost()
+    {
+        // Arrange: 100 gold, built for 50 and upgraded for 30, so 20 left and 80 spent
+        var game = SampleGames.Create(startingGold: 100);
+        game.TryBuildTower(SampleTowerStats.Create(cost: 50, upgradeCost: 30), new(0, 1));
+        TowerModel tower = game.Towers[0];
+        game.TryUpgradeTower(tower);
+
+        // Act
+        game.SellTower(tower);
+
+        // Assert: 20 + 80 / 2
+        Assert.Empty(game.Towers);
+        Assert.Equal(60, game.Player.Gold);
     }
 }
