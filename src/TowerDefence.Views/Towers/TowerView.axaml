@@ -1,0 +1,11 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:towers="using:TowerDefence.ViewModels.Towers"
+    x:Class="TowerDefence.Views.Towers.TowerView"
+    x:DataType="towers:TowerViewModel">
+
+    <!-- A square smaller than its tile, so the tile colour shows around it -->
+    <Grid Width="48" Height="48">
+        <Rectangle Width="32" Height="32" Fill="MidnightBlue" />
+    </Grid>
+</UserControl>
