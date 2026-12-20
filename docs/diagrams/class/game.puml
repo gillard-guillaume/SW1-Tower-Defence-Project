@@ -1,0 +1,101 @@
+@startuml game
+hide empty members
+
+class GameModel {
+  -_map : MapModel
+  -_waves : IReadOnlyList<Wave>
+  -_freezeSpell : FreezeSpell
+  -_bountiesEarned : int
+  +HomeBase : HomeBaseModel
+  +Player : PlayerModel
+  +Enemies : IReadOnlyList<EnemyModel>
+  +Towers : IReadOnlyList<TowerModel>
+  +Score : int
+  +FreezeCooldownLeft : double
+  +StateChanged : EventHandler
+  +Update(deltaTime : double) : void
+  +TryBuildTower(towerStats : TowerStats, position : Position) : bool
+  +TryUpgradeTower(tower : TowerModel) : bool
+  +SellTower(tower : TowerModel) : void
+  +TryCastFreeze() : bool
+}
+
+class HomeBaseModel {
+  +Health : int
+  +IsDestroyed : bool
+  +TakeDamage(amount : int) : void
+}
+
+class PlayerModel {
+  +Name : string
+  +Gold : int
+  +TrySpendGold(amount : int) : bool
+  +EarnGold(amount : int) : void
+}
+
+class FreezeSpell {
+  +SpeedFactor : double
+  +Duration : double
+  +Cooldown : double
+  +CooldownLeft : double
+  +TryCast(enemies : IEnumerable<EnemyModel>) : bool
+  +Update(deltaTime : double) : void
+}
+
+class MapModel {
+  -_tiles : TileType[,]
+  +Width : int
+  +Height : int
+  +GroundRoute : IReadOnlyList<Position>
+  +FlyingRoute : IReadOnlyList<Position>
+  +GetTile(position : Position) : TileType
+}
+
+enum TileType {
+  Buildable
+  Path
+  Spawn
+  HomeBase
+}
+
+class Position <<record>> {
+  +X : int
+  +Y : int
+}
+
+class GameLoader <<static>> {
+  +Load(enemiesJson : string, mapsJson : string, wavesJson : string, levelsJson : string, towersJson : string, levelName : string, playerName : string)
+}
+
+class LevelSettings <<record>> {
+  +Name : string
+  +Map : string
+  +StartingGold : int
+  +BaseHealth : int
+  +Waves : IReadOnlyList<string>
+}
+
+class MapSettings <<record>> {
+  +Name : string
+  +Tiles : IReadOnlyList<string>
+}
+
+class MapLoader <<static>> {
+  +Parse(text : string) : MapModel
+}
+
+class Wave
+
+GameModel *-- HomeBaseModel
+GameModel *-- PlayerModel
+GameModel *-- FreezeSpell
+GameModel --> MapModel
+GameModel --> Wave
+MapModel --> TileType
+MapModel --> Position
+GameLoader ..> LevelSettings
+GameLoader ..> MapSettings
+GameLoader ..> MapLoader
+GameLoader ..> GameModel
+MapLoader ..> MapModel
+@enduml

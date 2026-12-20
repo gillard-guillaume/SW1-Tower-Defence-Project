@@ -1,0 +1,24 @@
+@startuml scores
+hide empty members
+
+class HighScore <<record>> {
+  +PlayerName : string
+  +Score : int
+}
+
+class HighScoreTable <<static>> {
+  +MaxEntries : int
+  +Add(highScores : IReadOnlyList<HighScore>, newScore : HighScore) : IReadOnlyList<HighScore>
+}
+
+interface IHighScoreStore <<interface>> {
+  +Load() : IReadOnlyList<HighScore>
+  +Save(highScores : IReadOnlyList<HighScore>) : void
+}
+
+class JsonFileHighScoreStore
+
+HighScoreTable ..> HighScore
+IHighScoreStore ..> HighScore
+JsonFileHighScoreStore ..|> IHighScoreStore
+@enduml
