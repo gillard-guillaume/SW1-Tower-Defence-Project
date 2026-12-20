@@ -1,0 +1,56 @@
+@startuml game-tick
+hide footbox
+
+participant GameTimer
+participant GameViewModel
+participant GameModel
+participant FreezeSpell
+participant Wave
+participant EnemyModel
+participant HomeBaseModel
+participant TowerModel
+participant IAttackEffect
+participant PlayerModel
+
+GameTimer -> GameViewModel : Update(deltaTime)
+GameViewModel -> GameModel : Update(deltaTime)
+
+GameModel -> FreezeSpell : Update(deltaTime)
+
+opt current wave finished and no enemy left
+  GameModel -> GameModel : start next wave
+end
+
+opt all waves cleared
+  GameModel -> GameViewModel : StateChanged(Won)
+end
+
+GameModel -> Wave : Update(deltaTime)
+Wave --> GameModel : new enemies
+
+loop for each enemy
+  GameModel -> EnemyModel : Move(deltaTime)
+end
+
+loop for each enemy that reached the base
+  GameModel -> HomeBaseModel : TakeDamage(damageToBase)
+end
+
+opt base destroyed
+  GameModel -> GameViewModel : StateChanged(Lost)
+end
+
+loop for each tower
+  GameModel -> TowerModel : Update(deltaTime, enemies)
+  opt target in range and tower reloaded
+    TowerModel -> IAttackEffect : Apply(target, enemies)
+    IAttackEffect -> EnemyModel : TakeDamage() or SlowDown()
+  end
+end
+
+loop for each dead enemy
+  GameModel -> PlayerModel : EarnGold(bounty)
+end
+
+GameViewModel -> GameViewModel : sync enemies and towers
+@enduml

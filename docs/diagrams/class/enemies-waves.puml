@@ -1,0 +1,75 @@
+@startuml enemies-waves
+hide empty members
+
+class EnemyModel {
+  -_health : HealthPoints
+  -_damageResistance : double
+  -_slowResistance : double
+  +IsFlying : bool
+  +Health : int
+  +IsDead : bool
+  +IsSlowed : bool
+  +HasReachedBase : bool
+  +Bounty : int
+  +DamageToBase : int
+  +Move(deltaTime : double) : void
+  +TakeDamage(amount : int) : void
+  +SlowDown(speedFactor : double, duration : double) : void
+}
+
+class HealthPoints {
+  +Current : int
+  +IsDepleted : bool
+  +TakeDamage(amount : int) : void
+}
+
+class EnemyStats <<record>> {
+  +Name : string
+  +Speed : double
+  +MaxHealth : int
+  +Bounty : int
+  +DamageToBase : int
+  +IsFlying : bool
+  +DamageResistance : double
+  +SlowResistance : double
+}
+
+interface IEnemyFactory <<interface>> {
+  +Create(name : string) : EnemyModel
+}
+
+class EnemyFactory {
+  +Create(name : string) : EnemyModel
+}
+
+class Wave {
+  +HasSpawnedAllEnemies : bool
+  +Update(deltaTime : double) : IReadOnlyList<EnemyModel>
+}
+
+class WaveSettings <<record>> {
+  +Name : string
+  +SpawnGroups : IReadOnlyList<SpawnGroup>
+}
+
+class SpawnGroup <<record>> {
+  +Enemy : string
+  +Count : int
+  +SpawnInterval : double
+  +StartTime : double
+}
+
+class MapModel {
+  +GroundRoute : IReadOnlyList<Position>
+  +FlyingRoute : IReadOnlyList<Position>
+}
+
+EnemyModel *-- HealthPoints
+EnemyFactory ..|> IEnemyFactory
+EnemyFactory --> EnemyStats
+EnemyFactory --> MapModel
+EnemyFactory ..> EnemyModel
+WaveSettings *-- SpawnGroup
+Wave --> WaveSettings
+Wave --> IEnemyFactory
+@enduml

@@ -1,0 +1,23 @@
+@startuml overview
+hide empty members
+
+package Data
+package Game
+package Map
+package Waves
+package Enemies
+package Towers
+package Spells
+package Scores
+
+Data ..> Game
+Game --> Map
+Game --> Waves
+Game --> Enemies
+Game --> Towers
+Game --> Spells
+Waves --> Enemies
+Enemies --> Map
+Towers --> Enemies
+Spells --> Enemies
+@enduml

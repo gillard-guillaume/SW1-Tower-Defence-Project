@@ -1,0 +1,76 @@
+@startuml towers
+hide empty members
+
+class TowerModel {
+  -_towerStats : TowerStats
+  -_targetingStrategy : ITargetingStrategy
+  -_attackEffect : IAttackEffect
+  +Level : int
+  +Position : Position
+  +NextLevel : TowerLevel?
+  +TotalCost : int
+  +SellValue : int
+  +TargetingStrategyName : string
+  +Update(deltaTime : double, enemies : IEnumerable<EnemyModel>) : void
+  +Upgrade(attackEffect : IAttackEffect) : void
+  +ChangeTargetingStrategy(targetingStrategy : ITargetingStrategy) : void
+}
+
+class TowerStats <<record>> {
+  +Name : string
+  +CanTargetFlyingEnemies : bool
+  +AttackEffect : string
+  +Levels : IReadOnlyList<TowerLevel>
+  +BuildCost : int
+}
+
+class TowerLevel <<record>> {
+  +Cost : int
+  +Range : double
+  +FireRate : double
+  +Damage : int
+  +SlowFactor : double
+  +SlowDuration : double
+  +AreaRadius : double
+}
+
+class TowerFactory <<static>> {
+  +Create(towerStats : TowerStats, position : Position) : TowerModel
+  +CreateAttackEffect(attackEffectName : string, level : TowerLevel) : IAttackEffect
+}
+
+interface ITargetingStrategy <<interface>> {
+  +Name : string
+  +SelectTarget(enemies : IEnumerable<EnemyModel>, position : Position, range : double) : EnemyModel?
+}
+
+class MostAdvancedTargeting
+class ClosestTargeting
+class WeakestTargeting
+
+interface IAttackEffect <<interface>> {
+  +Apply(target : EnemyModel, enemies : IEnumerable<EnemyModel>) : void
+}
+
+class DamageEffect
+class SlowEffect
+class AreaEffect {
+  -_innerEffect : IAttackEffect
+  -_radius : double
+}
+
+TowerModel --> TowerStats
+TowerStats *-- TowerLevel
+TowerModel --> ITargetingStrategy
+TowerModel --> IAttackEffect
+TowerFactory ..> TowerModel
+
+MostAdvancedTargeting ..|> ITargetingStrategy
+ClosestTargeting ..|> ITargetingStrategy
+WeakestTargeting ..|> ITargetingStrategy
+
+DamageEffect ..|> IAttackEffect
+SlowEffect ..|> IAttackEffect
+AreaEffect ..|> IAttackEffect
+AreaEffect --> IAttackEffect
+@enduml

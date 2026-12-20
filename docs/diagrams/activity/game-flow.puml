@@ -1,0 +1,46 @@
+@startuml game-flow
+start
+
+:Load the level from the JSON files;
+
+repeat
+  if (Player action?) then ( yes )
+    switch (Action)
+    case ( build )
+      if (Buildable tile, free and enough gold?) then ( yes )
+        :Build the tower;
+      else ( no )
+      endif
+    case ( upgrade )
+      if (Next level exists and enough gold?) then ( yes )
+        :Upgrade the tower;
+      else ( no )
+      endif
+    case ( sell )
+      :Sell the tower for half its total cost;
+    case ( freeze )
+      if (Spell ready?) then ( yes )
+        :Freeze every enemy;
+      else ( no )
+      endif
+    case ( targeting )
+      :Change the targeting strategy;
+    endswitch
+  else ( no )
+  endif
+
+  :Game tick (see sequence diagram);
+repeat while (Base destroyed or all waves cleared?) is ( no )
+-> yes;
+
+if (Base destroyed?) then ( yes )
+  :Show "Game over";
+else ( no )
+  :Show "You win!";
+endif
+
+:Player enters a name;
+:Save the score in the high scores;
+
+stop
+@enduml
