@@ -55,6 +55,15 @@ public class GameModel
 
     public void AddTower(TowerModel tower) => _towers.Add(tower);
 
+    public bool TryBuildTower(TowerStats towerStats, Position position)
+    {
+        if (!Player.TrySpendGold(towerStats.Levels[0].Cost))
+            return false;
+
+        _towers.Add(TowerFactory.Create(towerStats, position));
+        return true;
+    }
+
     public void Update(double deltaTime)
     {
         // The game is over: nothing moves anymore

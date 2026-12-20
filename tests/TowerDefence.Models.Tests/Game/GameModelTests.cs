@@ -173,4 +173,19 @@ public class GameModelTests
         // Assert
         Assert.True(gameWon);
     }
+
+    [Fact]
+    public void TryBuildTower_BuildableTileAndEnoughGold_BuildsItAndPays()
+    {
+        // Arrange: 100 gold, a tower costing 50, tile (0, 1) is buildable
+        var game = SampleGames.Create(startingGold: 100);
+
+        // Act
+        bool built = game.TryBuildTower(SampleTowerStats.Create(cost: 50), new(0, 1));
+
+        // Assert
+        Assert.True(built);
+        Assert.Single(game.Towers);
+        Assert.Equal(50, game.Player.Gold);
+    }
 }
