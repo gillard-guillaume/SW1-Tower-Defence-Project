@@ -1,0 +1,64 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:game="using:TowerDefence.ViewModels.Game"
+    xmlns:map="using:TowerDefence.ViewModels.Map"
+    xmlns:enemies="using:TowerDefence.ViewModels.Enemies"
+    xmlns:mapViews="using:TowerDefence.Views.Map"
+    xmlns:enemyViews="using:TowerDefence.Views.Enemies"
+    x:Class="TowerDefence.Views.Game.GameView"
+    x:DataType="game:GameViewModel">
+
+    <!-- Info at the top, board below -->
+    <StackPanel>
+        <TextBlock Text="{Binding Gold}" />
+
+        <!-- Layers drawn over each other: enemies over the map -->
+        <Panel Width="{Binding BoardWidth}" Height="{Binding BoardHeight}">
+
+            <!-- Map layer -->
+            <ItemsControl ItemsSource="{Binding Tiles}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <Canvas />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+
+                <ItemsControl.Styles>
+                    <!-- Position goes on the box wrapping each item, not on the item itself -->
+                    <Style Selector="ContentPresenter" x:DataType="map:TileViewModel">
+                        <Setter Property="Canvas.Left" Value="{Binding X}" />
+                        <Setter Property="Canvas.Top" Value="{Binding Y}" />
+                    </Style>
+                </ItemsControl.Styles>
+
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="map:TileViewModel">
+                        <mapViews:TileView />
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <!-- Enemy layer -->
+            <ItemsControl ItemsSource="{Binding Enemies}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <Canvas />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+
+                <ItemsControl.Styles>
+                    <Style Selector="ContentPresenter" x:DataType="enemies:EnemyViewModel">
+                        <Setter Property="Canvas.Left" Value="{Binding X}" />
+                        <Setter Property="Canvas.Top" Value="{Binding Y}" />
+                    </Style>
+                </ItemsControl.Styles>
+
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="enemies:EnemyViewModel">
+                        <enemyViews:EnemyView />
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </Panel>
+    </StackPanel>
+</UserControl>
