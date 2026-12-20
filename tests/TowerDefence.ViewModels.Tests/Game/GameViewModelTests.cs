@@ -392,9 +392,9 @@ public class GameViewModelTests
     }
 
     [Fact]
-    public void Update_GameEnded_SavesTheScore()
+    public void SaveScoreCommand_NameTyped_SavesTheScoreUnderThatName()
     {
-        // Arrange: a base with 1 health and an enemy that will reach it
+        // Arrange: a base with 1 health, an enemy reaches it and ends the game
         var game = SampleGames.Create(baseHealth: 1);
         var store = new SampleHighScoreStore();
         var viewModel = new GameViewModel(
@@ -405,13 +405,16 @@ public class GameViewModelTests
             tileSize: 32
         );
         game.AddEnemy(SampleEnemies.At());
-
-        // Act: the enemy reaches the base, the game is lost
         viewModel.Update(10);
+        viewModel.PlayerName = "Neo";
 
-        // Assert: the score is saved and shown
+        // Act
+        viewModel.SaveScoreCommand.Execute(null);
+
+        // Assert: saved under the typed name, shown, and the form is done
         HighScore line = Assert.Single(store.Saved);
-        Assert.Equal("JasonBourne", line.PlayerName);
+        Assert.Equal("Neo", line.PlayerName);
         Assert.Single(viewModel.HighScores);
+        Assert.True(viewModel.IsScoreSaved);
     }
 }

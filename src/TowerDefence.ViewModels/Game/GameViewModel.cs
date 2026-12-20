@@ -21,6 +21,8 @@ public partial class GameViewModel : ViewModelBase
     private TowerStats? _selectedTowerKind;
     private TowerViewModel? _selectedTower;
     private IReadOnlyList<HighScore> _highScores = [];
+    private string _playerName = "";
+    private bool _isScoreSaved;
 
     // Links each enemy of the game to its view model, to know which ones are new
     private readonly Dictionary<EnemyModel, EnemyViewModel> _enemyViewModels = [];
@@ -92,6 +94,19 @@ public partial class GameViewModel : ViewModelBase
     {
         get => _highScores;
         private set => SetProperty(ref _highScores, value);
+    }
+
+    public string PlayerName
+    {
+        get => _playerName;
+        set => SetProperty(ref _playerName, value);
+    }
+
+    // Hides the name form once the score is saved, so it is saved only once
+    public bool IsScoreSaved
+    {
+        get => _isScoreSaved;
+        private set => SetProperty(ref _isScoreSaved, value);
     }
 
     public void Update(double deltaTime)
@@ -230,16 +245,22 @@ public partial class GameViewModel : ViewModelBase
         }
     }
 
+    // Saves this game score under the typed name, the table keeps the ten best
+    [RelayCommand]
     private void SaveScore()
     {
-        var score = new HighScore(_game.Player.UserName, _game.Score);
+        if (IsScoreSaved || string.IsNullOrWhiteSpace(PlayerName))
+            return;
+
+        var score = new HighScore(PlayerName.Trim(), _game.Score);
         HighScores = HighScoreTable.Add(_highScoreStore.Load(), score);
         _highScoreStore.Save(HighScores);
+        IsScoreSaved = true;
     }
 
     private void OnStateChanged(object? sender, GameState state)
     {
-        SaveScore();
+        HighScores = _highScoreStore.Load();
         OnPropertyChanged(nameof(IsGameEnded));
         OnPropertyChanged(nameof(GameEndedMessage));
     }
