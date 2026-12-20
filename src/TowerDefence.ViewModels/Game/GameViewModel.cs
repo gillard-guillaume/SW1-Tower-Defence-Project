@@ -25,11 +25,18 @@ public class GameViewModel : ViewModelBase
         _game = game;
         _tileSize = tileSize;
         Tiles = CreateTiles(map, tileSize);
+        BoardWidth = map.Width * tileSize;
+        BoardHeight = map.Height * tileSize;
+
         // += subscribes: OnStateChanged runs each time the game raises StateChanged
         _game.StateChanged += OnStateChanged;
     }
 
     public IReadOnlyList<TileViewModel> Tiles { get; }
+
+    // Size of the board in pixels
+    public double BoardWidth { get; }
+    public double BoardHeight { get; }
 
     // ObservableCollection tells the view when one is added or removed
     public ObservableCollection<EnemyViewModel> Enemies { get; } = [];

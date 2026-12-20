@@ -149,4 +149,24 @@ public class GameViewModelTests
         Assert.True(viewModel.IsGameOver);
         Assert.Equal("Game over", viewModel.GameOverMessage);
     }
+
+    [Fact]
+    public void BoardSize_FourByThreeMap_IsConvertedToPixels()
+    {
+        // Arrange: 4 columns, 3 rows
+        var map = MapLoader.Parse(
+            """
+            S#..
+            .#..
+            .##B
+            """
+        );
+
+        // Act
+        var viewModel = new GameViewModel(SampleGames.Create(), map, tileSize: 32);
+
+        // Assert
+        Assert.Equal(128, viewModel.BoardWidth);
+        Assert.Equal(96, viewModel.BoardHeight);
+    }
 }
