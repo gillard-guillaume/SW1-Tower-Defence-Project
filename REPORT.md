@@ -293,7 +293,7 @@ Three choices shaped the project:
 
 - **Composition over inheritance.** The first version used inheritance (a `GameEntity` base class for enemies and towers). It forced the class hierarchy to be decided early, before knowing how enemies and towers would evolve, and every new idea had to fit into it. Refactoring to composition (strategies and effects given to the tower) made the code much simpler and easier to extend.
 - **Data-driven design.** Enemies, towers, maps, waves and levels are described in JSON, so new content needs no code.
-- **Test-driven development.** Writing the tests first kept the game logic reliable as it grew, and made the refactoring to composition safe.
+- **Test-driven development.** Writing the tests first kept the game logic reliable as it grew, and made the refactoring to composition safe. All 102 tests pass (`make test`), across the Models and ViewModels projects.
 
 Thanks to MVVM, the game logic does not depend on the view. The interface could therefore be improved with graphic assets (sprites, animations) without touching the models. A web version is also possible, because Avalonia can run in a browser.
 
