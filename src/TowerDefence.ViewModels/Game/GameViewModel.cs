@@ -115,6 +115,7 @@ public partial class GameViewModel : ViewModelBase
             return;
 
         _game.TryBuildTower(SelectedTowerKind, new Position(tile.Column, tile.Row));
+        SelectedTower = null;
     }
 
     [RelayCommand]
@@ -128,6 +129,7 @@ public partial class GameViewModel : ViewModelBase
 
         _game.TryUpgradeTower(ModelOf(SelectedTower));
         SelectedTower.Refresh();
+        SelectedTower = null;
     }
 
     [RelayCommand]

@@ -16,8 +16,18 @@ public class TowerViewModel : ViewModelBase
     public double X => _tower.Position.X * _tileSize;
 
     public double Y => _tower.Position.Y * _tileSize;
+
     public int Level => _tower.Level;
 
-    // The view reads the level again after an upgrade
-    public void Refresh() => OnPropertyChanged(nameof(Level));
+    // Null at the last level: the view then shows no price
+    public int? UpgradeCost => _tower.NextLevel?.Cost;
+
+    public int SellValue => _tower.SellValue;
+
+    public void Refresh()
+    {
+        OnPropertyChanged(nameof(Level));
+        OnPropertyChanged(nameof(UpgradeCost));
+        OnPropertyChanged(nameof(SellValue));
+    }
 }

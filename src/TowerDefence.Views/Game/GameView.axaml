@@ -4,7 +4,7 @@
     xmlns:map="using:TowerDefence.ViewModels.Map"
     xmlns:enemies="using:TowerDefence.ViewModels.Enemies"
     xmlns:towers="using:TowerDefence.ViewModels.Towers"
-    xmlns:modelTowers="using:TowerDefence.Models.Towers"
+    xmlns:gameViews="using:TowerDefence.Views.Game"
     xmlns:mapViews="using:TowerDefence.Views.Map"
     xmlns:enemyViews="using:TowerDefence.Views.Enemies"
     xmlns:towerViews="using:TowerDefence.Views.Towers"
@@ -12,45 +12,17 @@
     x:DataType="game:GameViewModel">
 
     <StackPanel>
-        <!-- Status bar and shop -->
+        <!-- Top bar: status, shop, selected tower -->
         <StackPanel Orientation="Horizontal" Spacing="24" Margin="8">
-            <TextBlock Text="{Binding Gold, StringFormat='Gold: {0:N0}'}" VerticalAlignment="Center" />
-            <TextBlock Text="{Binding BaseHealth, StringFormat='Base: {0:N0}'}"
-                VerticalAlignment="Center" />
-
-            <!-- One button per tower kind: a click selects the kind the next tile click builds -->
-            <ItemsControl ItemsSource="{Binding TowerKinds}">
-                <ItemsControl.ItemsPanel>
-                    <ItemsPanelTemplate>
-                        <StackPanel Orientation="Horizontal" Spacing="8" />
-                    </ItemsPanelTemplate>
-                </ItemsControl.ItemsPanel>
-                <ItemsControl.ItemTemplate>
-                    <DataTemplate x:DataType="modelTowers:TowerStats">
-                        <Button Content="{Binding Name}"
-                            Command="{Binding $parent[ItemsControl].((game:GameViewModel)DataContext).SelectTowerKindCommand}"
-                            CommandParameter="{Binding}" />
-                    </DataTemplate>
-                </ItemsControl.ItemTemplate>
-            </ItemsControl>
-
-            <TextBlock Text="{Binding SelectedTowerKind.Name, StringFormat='Selected: {0}'}"
-                VerticalAlignment="Center" />
-            <!-- Shown only while a tower is selected -->
-            <StackPanel Orientation="Horizontal"
-                Spacing="8"
-                IsVisible="{Binding SelectedTower, Converter={x:Static ObjectConverters.IsNotNull}}">
-                <TextBlock Text="{Binding SelectedTower.Level, StringFormat='Tower level {0}'}"
-                    VerticalAlignment="Center" />
-                <Button Content="Upgrade" Command="{Binding UpgradeSelectedTowerCommand}" />
-                <Button Content="Sell" Command="{Binding SellSelectedTowerCommand}" />
-            </StackPanel>
+            <gameViews:StatusBarView />
+            <gameViews:ShopView />
+            <gameViews:SelectedTowerView />
         </StackPanel>
 
-        <!-- Layers drawn over each other: map, towers, enemies, end screen -->
+        <!-- Board: layers drawn over each other -->
         <Panel Width="{Binding BoardWidth}" Height="{Binding BoardHeight}">
 
-            <!-- Map layer: each tile is a button that builds the selected tower -->
+            <!-- Map layer: each tile is a button that builds the selected tower kind -->
             <ItemsControl ItemsSource="{Binding Tiles}">
                 <ItemsControl.ItemsPanel>
                     <ItemsPanelTemplate>
@@ -76,7 +48,7 @@
                 </ItemsControl.ItemTemplate>
             </ItemsControl>
 
-            <!-- Tower layer -->
+            <!-- Tower layer: each tower is a button that selects it -->
             <ItemsControl ItemsSource="{Binding Towers}">
                 <ItemsControl.ItemsPanel>
                     <ItemsPanelTemplate>
@@ -101,7 +73,7 @@
                 </ItemsControl.ItemTemplate>
             </ItemsControl>
 
-            <!-- Enemy layer, clicks go through it to the tiles -->
+            <!-- Enemy layer: clicks go through it to the tiles and towers -->
             <ItemsControl ItemsSource="{Binding Enemies}" IsHitTestVisible="False">
                 <ItemsControl.ItemsPanel>
                     <ItemsPanelTemplate>

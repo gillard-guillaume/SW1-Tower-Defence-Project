@@ -1,0 +1,12 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:game="using:TowerDefence.ViewModels.Game"
+    x:Class="TowerDefence.Views.Game.StatusBarView"
+    x:DataType="game:GameViewModel">
+
+    <StackPanel Orientation="Horizontal" Spacing="24">
+        <TextBlock Text="{Binding Gold, StringFormat='Gold: {0:N0}'}" VerticalAlignment="Center" />
+        <TextBlock Text="{Binding BaseHealth, StringFormat='Base: {0:N0}'}"
+            VerticalAlignment="Center" />
+    </StackPanel>
+</UserControl>

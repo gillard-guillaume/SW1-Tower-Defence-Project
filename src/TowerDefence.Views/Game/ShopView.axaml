@@ -1,0 +1,33 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:game="using:TowerDefence.ViewModels.Game"
+    xmlns:modelTowers="using:TowerDefence.Models.Towers"
+    x:Class="TowerDefence.Views.Game.ShopView"
+    x:DataType="game:GameViewModel">
+
+    <StackPanel Orientation="Horizontal" Spacing="8">
+        <!-- One button per tower kind, a click selects what the next tile click builds -->
+        <ItemsControl ItemsSource="{Binding TowerKinds}">
+            <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <StackPanel Orientation="Horizontal" Spacing="8" />
+                </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="modelTowers:TowerStats">
+                    <Button
+                        Command="{Binding $parent[ItemsControl].((game:GameViewModel)DataContext).SelectTowerKindCommand}"
+                        CommandParameter="{Binding}">
+                        <StackPanel Orientation="Horizontal" Spacing="4">
+                            <TextBlock Text="{Binding Name}" />
+                            <TextBlock Text="{Binding BuildCost, StringFormat='({0})'}" />
+                        </StackPanel>
+                    </Button>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
+        <TextBlock Text="{Binding SelectedTowerKind.Name, StringFormat='Selected: {0}'}"
+            VerticalAlignment="Center" />
+    </StackPanel>
+</UserControl>
