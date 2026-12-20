@@ -109,6 +109,8 @@ public partial class GameViewModel : ViewModelBase
         private set => SetProperty(ref _isScoreSaved, value);
     }
 
+    public double FreezeCooldownLeft => _game.FreezeCooldownLeft;
+
     public void Update(double deltaTime)
     {
         _game.Update(deltaTime);
@@ -118,6 +120,7 @@ public partial class GameViewModel : ViewModelBase
         AddNewTowers();
         OnPropertyChanged(nameof(Gold));
         OnPropertyChanged(nameof(BaseHealth));
+        OnPropertyChanged(nameof(FreezeCooldownLeft));
     }
 
     // One tile view model per square, read from the map
@@ -258,9 +261,17 @@ public partial class GameViewModel : ViewModelBase
         IsScoreSaved = true;
     }
 
+    [RelayCommand]
+    private void CastFreeze()
+    {
+        _game.TryCastFreeze();
+        OnPropertyChanged(nameof(FreezeCooldownLeft));
+    }
+
     private void OnStateChanged(object? sender, GameState state)
     {
         HighScores = _highScoreStore.Load();
+        OnPropertyChanged(nameof(FreezeCooldownLeft));
         OnPropertyChanged(nameof(IsGameEnded));
         OnPropertyChanged(nameof(GameEndedMessage));
     }

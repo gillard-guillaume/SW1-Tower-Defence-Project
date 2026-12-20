@@ -8,5 +8,10 @@
         <TextBlock Text="{Binding Gold, StringFormat='Gold: {0:N0}'}" VerticalAlignment="Center" />
         <TextBlock Text="{Binding BaseHealth, StringFormat='Base: {0:N0}'}"
             VerticalAlignment="Center" />
+
+        <!-- Freezes every enemy, then shows the seconds left before it is ready again -->
+        <Button Command="{Binding CastFreezeCommand}">
+            <TextBlock Text="{Binding FreezeCooldownLeft, StringFormat='Freeze ({0:F0}s)'}" />
+        </Button>
     </StackPanel>
 </UserControl>

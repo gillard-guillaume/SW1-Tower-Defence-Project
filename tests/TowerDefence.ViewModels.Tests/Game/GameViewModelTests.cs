@@ -417,4 +417,23 @@ public class GameViewModelTests
         Assert.Single(viewModel.HighScores);
         Assert.True(viewModel.IsScoreSaved);
     }
+
+    [Fact]
+    public void CastFreezeCommand_Ready_StartsTheCooldown()
+    {
+        // Arrange
+        var viewModel = new GameViewModel(
+            SampleGames.Create(),
+            MapLoader.Parse("S##B"),
+            towerKinds: [],
+            highScoreStore: new SampleHighScoreStore(),
+            tileSize: 32
+        );
+
+        // Act
+        viewModel.CastFreezeCommand.Execute(null);
+
+        // Assert
+        Assert.Equal(20, viewModel.FreezeCooldownLeft);
+    }
 }

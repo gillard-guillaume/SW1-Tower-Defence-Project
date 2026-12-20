@@ -168,4 +168,17 @@ public class EnemyModelTests
         // Assert: three quarters of its speed instead of half
         Assert.Equal(0.75, enemy.Position.X);
     }
+
+    [Fact]
+    public void IsSlowed_JustSlowedDown_IsTrue()
+    {
+        // Arrange
+        var enemy = SampleEnemies.At();
+
+        // Act
+        enemy.SlowDown(speedFactor: 0.5, duration: 2);
+
+        // Assert
+        Assert.True(enemy.IsSlowed);
+    }
 }

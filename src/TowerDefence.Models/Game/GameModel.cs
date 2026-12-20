@@ -1,5 +1,6 @@
 using TowerDefence.Models.Enemies;
 using TowerDefence.Models.Map;
+using TowerDefence.Models.Spells;
 using TowerDefence.Models.Towers;
 using TowerDefence.Models.Waves;
 
@@ -7,12 +8,15 @@ namespace TowerDefence.Models.Game;
 
 public class GameModel
 {
+    // Each health point the base still has at the end is worth this many points
+    private const int PointsPerBaseHealth = 10;
+
     private readonly MapModel _map;
     private readonly List<EnemyModel> _enemies = [];
     private readonly List<TowerModel> _towers = [];
     private readonly IReadOnlyList<Wave> _waves;
+    private readonly FreezeSpell _freezeSpell = new();
     private int _currentWaveIndex;
-    private const int PointsPerBaseHealth = 10; // Reward per health points at the end
     private int _bountiesEarned;
 
     public GameModel(
@@ -43,6 +47,8 @@ public class GameModel
     // Points from every kill, plus a bonus for a base that held well
     public int Score => _bountiesEarned + (HomeBase.Health * PointsPerBaseHealth);
 
+    public double FreezeCooldownLeft => _freezeSpell.CooldownLeft;
+
     // Read-only views of the lists: only GameModel can add or remove enemies and towers
     public IReadOnlyList<EnemyModel> Enemies => _enemies;
 
@@ -62,14 +68,14 @@ public class GameModel
 
     public bool TryBuildTower(TowerStats towerStats, Position position)
     {
-        // Check if can build at location before trying to spend gold
+        // Towers only go on buildable tiles, the gold check comes after so nothing is paid for nothing
         if (_map.GetTileAt((int)position.X, (int)position.Y) != TileType.Buildable)
             return false;
 
         if (_towers.Any(tower => tower.Position == position))
             return false;
 
-        if (!Player.TrySpendGold(towerStats.Levels[0].Cost))
+        if (!Player.TrySpendGold(towerStats.BuildCost))
             return false;
 
         _towers.Add(TowerFactory.Create(towerStats, position));
@@ -78,7 +84,7 @@ public class GameModel
 
     public bool TryUpgradeTower(TowerModel tower)
     {
-        // If last level reached: no upgrade, otherwise nextLevel holds the level to buy
+        // Last level reached: no upgrade, otherwise nextLevel holds the level to buy
         if (tower.NextLevel is not TowerLevel nextLevel)
             return false;
 
@@ -97,11 +103,16 @@ public class GameModel
         Player.EarnGold(tower.SellValue);
     }
 
+    public bool TryCastFreeze() => _freezeSpell.TryCast(_enemies);
+
     public void Update(double deltaTime)
     {
         // The game is over: nothing moves anymore
         if (State != GameState.Running)
             return;
+
+        // The spell cools down with the game time
+        _freezeSpell.Update(deltaTime);
 
         // The next wave starts once the current one has spawned all its enemies and none is left in the game
         if (CanStartNextWave)
