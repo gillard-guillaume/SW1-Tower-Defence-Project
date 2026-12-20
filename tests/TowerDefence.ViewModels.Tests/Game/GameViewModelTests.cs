@@ -2,6 +2,7 @@ using TowerDefence.Models.Data;
 using TowerDefence.Models.Map;
 using TowerDefence.ViewModels.Enemies;
 using TowerDefence.ViewModels.Game;
+using TowerDefence.ViewModels.Map;
 using TowerDefence.ViewModels.Tests.Helpers;
 
 namespace TowerDefence.ViewModels.Tests.Game;
@@ -214,5 +215,34 @@ public class GameViewModelTests
 
         // Assert
         Assert.Equal(archer, viewModel.SelectedTowerKind);
+    }
+
+    [Fact]
+    public void BuildTowerCommand_KindSelectedAndBuildableTile_BuildsTheTower()
+    {
+        // Arrange: 100 gold, the archer selected, tile (0, 1) is buildable
+        var map = MapLoader.Parse(
+            """
+            S##B
+            ....
+            """
+        );
+        var archer = SampleTowerStats.Create(cost: 50);
+        var viewModel = new GameViewModel(
+            SampleGames.Create(startingGold: 100),
+            map,
+            towerKinds: [archer],
+            tileSize: 32
+        );
+        viewModel.SelectTowerKindCommand.Execute(archer);
+        TileViewModel tile = viewModel.Tiles.Single(tile => (tile.Column == 0) && (tile.Row == 1));
+
+        // Act: build, then one tick so the new tower gets its view model
+        viewModel.BuildTowerCommand.Execute(tile);
+        viewModel.Update(0.1);
+
+        // Assert
+        Assert.Single(viewModel.Towers);
+        Assert.Equal(50, viewModel.Gold);
     }
 }

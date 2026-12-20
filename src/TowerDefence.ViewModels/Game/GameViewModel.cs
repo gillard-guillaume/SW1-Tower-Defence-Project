@@ -99,6 +99,16 @@ public partial class GameViewModel : ViewModelBase
     [RelayCommand]
     private void SelectTowerKind(TowerStats towerKind) => SelectedTowerKind = towerKind;
 
+    // Builds the selected kind on the clicked tile, the game checks the tile and the gold
+    [RelayCommand]
+    private void BuildTower(TileViewModel tile)
+    {
+        if (SelectedTowerKind is null)
+            return;
+
+        _game.TryBuildTower(SelectedTowerKind, new Position(tile.Column, tile.Row));
+    }
+
     private void RemoveGoneEnemies()
     {
         // the dictionary cannot be changed while we loop over it
