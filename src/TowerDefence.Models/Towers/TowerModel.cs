@@ -42,6 +42,8 @@ public class TowerModel
 
     public Position Position { get; }
 
+    public string TargetingStrategyName => _targetingStrategy.Name;
+
     private TowerLevel CurrentLevel => _towerStats.Levels[Level - 1];
     private double ReloadTime => 1 / CurrentLevel.FireRate;
 

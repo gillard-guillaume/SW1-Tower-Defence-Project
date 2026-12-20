@@ -4,6 +4,7 @@ using TowerDefence.Models.Enemies;
 using TowerDefence.Models.Game;
 using TowerDefence.Models.Map;
 using TowerDefence.Models.Towers;
+using TowerDefence.Models.Towers.Targeting;
 using TowerDefence.ViewModels.Enemies;
 using TowerDefence.ViewModels.Map;
 using TowerDefence.ViewModels.Towers;
@@ -71,12 +72,16 @@ public partial class GameViewModel : ViewModelBase
         private set => SetProperty(ref _selectedTowerKind, value);
     }
 
-    // The tower the player clicked, the upgrade and sell buttons act on it
+    // The tower the player clicked, the upgrade, sell and targeting buttons act on it
     public TowerViewModel? SelectedTower
     {
         get => _selectedTower;
         private set => SetProperty(ref _selectedTower, value);
     }
+
+    // The targeting choices shown when a tower is selected, stateless so every tower can share them
+    public IReadOnlyList<ITargetingStrategy> TargetingStrategies { get; } =
+    [new MostAdvancedTargeting(), new ClosestTargeting(), new WeakestTargeting()];
 
     public void Update(double deltaTime)
     {
@@ -111,11 +116,15 @@ public partial class GameViewModel : ViewModelBase
     [RelayCommand]
     private void BuildTower(TileViewModel tile)
     {
+        // Clicking a tile closes the selected tower panel
+        SelectedTower = null;
+
         if (SelectedTowerKind is null)
             return;
 
-        _game.TryBuildTower(SelectedTowerKind, new Position(tile.Column, tile.Row));
-        SelectedTower = null;
+        // One build per shop click, so later clicks on tiles do not build by accident
+        if (_game.TryBuildTower(SelectedTowerKind, new Position(tile.Column, tile.Row)))
+            SelectedTowerKind = null;
     }
 
     [RelayCommand]
@@ -143,6 +152,16 @@ public partial class GameViewModel : ViewModelBase
         Towers.Remove(SelectedTower);
         _towerViewModels.Remove(tower);
         SelectedTower = null;
+    }
+
+    [RelayCommand]
+    private void ChangeTargeting(ITargetingStrategy targetingStrategy)
+    {
+        if (SelectedTower is null)
+            return;
+
+        ModelOf(SelectedTower).ChangeTargeting(targetingStrategy);
+        SelectedTower.Refresh();
     }
 
     private TowerModel ModelOf(TowerViewModel towerViewModel) =>

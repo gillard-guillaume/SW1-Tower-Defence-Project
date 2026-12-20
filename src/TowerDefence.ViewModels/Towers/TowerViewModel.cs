@@ -24,10 +24,13 @@ public class TowerViewModel : ViewModelBase
 
     public int SellValue => _tower.SellValue;
 
+    public string TargetingStrategyName => _tower.TargetingStrategyName;
+
     public void Refresh()
     {
         OnPropertyChanged(nameof(Level));
         OnPropertyChanged(nameof(UpgradeCost));
         OnPropertyChanged(nameof(SellValue));
+        OnPropertyChanged(nameof(TargetingStrategyName));
     }
 }

@@ -310,4 +310,38 @@ public class GameViewModelTests
         Assert.Equal(75, viewModel.Gold);
         Assert.Null(viewModel.SelectedTower);
     }
+
+    [Fact]
+    public void ChangeTargetingCommand_Weakest_SelectedTowerTargetsTheWeakest()
+    {
+        // Arrange: an archer built then selected
+        var map = MapLoader.Parse(
+            """
+            S##B
+            ....
+            """
+        );
+        var archer = SampleTowerStats.Create(cost: 50);
+        var viewModel = new GameViewModel(
+            SampleGames.Create(startingGold: 100),
+            map,
+            towerKinds: [archer],
+            tileSize: 32
+        );
+        viewModel.SelectTowerKindCommand.Execute(archer);
+        viewModel.BuildTowerCommand.Execute(
+            viewModel.Tiles.Single(tile => (tile.Column == 0) && (tile.Row == 1))
+        );
+        viewModel.Update(0.1);
+        viewModel.SelectTowerCommand.Execute(viewModel.Towers[0]);
+        var weakest = viewModel.TargetingStrategies.Single(targetingStrategy =>
+            targetingStrategy.Name == "Weakest"
+        );
+
+        // Act
+        viewModel.ChangeTargetingCommand.Execute(weakest);
+
+        // Assert
+        Assert.Equal("Weakest", viewModel.Towers[0].TargetingStrategyName);
+    }
 }
