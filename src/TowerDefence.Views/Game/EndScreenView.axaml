@@ -13,6 +13,15 @@
                 Foreground="White"
                 HorizontalAlignment="Center" />
 
+            <!-- Name form, hidden once the score is saved -->
+            <StackPanel Orientation="Horizontal"
+                Spacing="8"
+                HorizontalAlignment="Center"
+                IsVisible="{Binding !IsScoreSaved}">
+                <TextBox Text="{Binding PlayerName}" PlaceholderText="Your name" Width="180" />
+                <Button Content="Save score" Command="{Binding SaveScoreCommand}" />
+            </StackPanel>
+
             <TextBlock Text="High scores" FontSize="20" Foreground="White"
                 HorizontalAlignment="Center" />
 
