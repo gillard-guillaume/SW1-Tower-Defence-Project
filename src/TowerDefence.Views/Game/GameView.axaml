@@ -10,7 +10,10 @@
 
     <!-- Info at the top, board below -->
     <StackPanel>
-        <TextBlock Text="{Binding Gold}" />
+        <StackPanel Orientation="Horizontal" Spacing="24" Margin="8">
+            <TextBlock Text="{Binding Gold, StringFormat='Gold: {0:N0}'}" />
+            <TextBlock Text="{Binding BaseHealth, StringFormat='Base: {0:N0}'}" />
+        </StackPanel>
 
         <!-- Layers drawn over each other: enemies over the map -->
         <Panel Width="{Binding BoardWidth}" Height="{Binding BoardHeight}">
@@ -59,6 +62,15 @@
                     </DataTemplate>
                 </ItemsControl.ItemTemplate>
             </ItemsControl>
+
+            <!-- End screen layer, shown once the game is won or lost -->
+            <Border IsVisible="{Binding IsGameEnded}" Background="#AA000000">
+                <TextBlock Text="{Binding GameEndedMessage}"
+                    FontSize="48"
+                    Foreground="White"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center" />
+            </Border>
         </Panel>
     </StackPanel>
 </UserControl>

@@ -145,9 +145,9 @@ public class GameViewModelTests
         viewModel.Update(10);
 
         // Assert
-        Assert.Contains(nameof(GameViewModel.IsGameOver), changedProperties);
-        Assert.True(viewModel.IsGameOver);
-        Assert.Equal("Game over", viewModel.GameOverMessage);
+        Assert.Contains(nameof(GameViewModel.IsGameEnded), changedProperties);
+        Assert.True(viewModel.IsGameEnded);
+        Assert.Equal("Game over", viewModel.GameEndedMessage);
     }
 
     [Fact]
