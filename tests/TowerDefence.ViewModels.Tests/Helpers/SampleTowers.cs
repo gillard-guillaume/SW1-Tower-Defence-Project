@@ -4,7 +4,6 @@ using TowerDefence.Models.Towers.Targeting;
 
 namespace TowerDefence.ViewModels.Tests.Helpers;
 
-// Ready-made towers for tests: pass only the values that matter
 public static class SampleTowers
 {
     // Builds a tower standing on tile (x, y)

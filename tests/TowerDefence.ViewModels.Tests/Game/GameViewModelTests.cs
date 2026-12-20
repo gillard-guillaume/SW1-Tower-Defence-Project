@@ -1,0 +1,152 @@
+using TowerDefence.Models.Data;
+using TowerDefence.Models.Map;
+using TowerDefence.ViewModels.Enemies;
+using TowerDefence.ViewModels.Game;
+using TowerDefence.ViewModels.Tests.Helpers;
+
+namespace TowerDefence.ViewModels.Tests.Game;
+
+public class GameViewModelTests
+{
+    [Fact]
+    public void Tiles_FourByThreeMap_HasOneTilePerSquare()
+    {
+        // Arrange: 4 columns, 3 rows, base in the bottom right corner
+        var map = MapLoader.Parse(
+            """
+            S#..
+            .#..
+            .##B
+            """
+        );
+
+        // Act
+        var viewModel = new GameViewModel(SampleGames.Create(), map, tileSize: 32);
+
+        // Assert: 12 tiles, and the base tile is at its place in pixels
+        Assert.Equal(12, viewModel.Tiles.Count);
+        Assert.Contains(viewModel.Tiles, tile =>
+            (tile.X == 96) && (tile.Y == 64) && (tile.Type == TileType.HomeBase)
+        );
+    }
+
+    [Fact]
+    public void Update_NewEnemyInGame_AddsItsViewModelOnce()
+    {
+        // Arrange
+        var game = SampleGames.Create();
+        var viewModel = new GameViewModel(game, MapLoader.Parse("S##B"), tileSize: 32);
+        game.AddEnemy(SampleEnemies.At());
+
+        // Act: two ticks, the enemy must not be added twice
+        viewModel.Update(0.1);
+        viewModel.Update(0.1);
+
+        // Assert
+        Assert.Single(viewModel.Enemies);
+    }
+
+    [Fact]
+    public void Update_EnemyAlreadyShown_RefreshesItsViewModel()
+    {
+        // Arrange: a first tick creates the enemy view model
+        var game = SampleGames.Create();
+        var viewModel = new GameViewModel(game, MapLoader.Parse("S##B"), tileSize: 32);
+        game.AddEnemy(SampleEnemies.At());
+        viewModel.Update(0.1);
+        var changedProperties = new List<string?>();
+        viewModel.Enemies[0].PropertyChanged += (_, e) => changedProperties.Add(e.PropertyName);
+
+        // Act
+        viewModel.Update(0.1);
+
+        // Assert
+        Assert.Contains(nameof(EnemyViewModel.X), changedProperties);
+    }
+
+    [Fact]
+    public void Update_EnemyLeftTheGame_RemovesItsViewModel()
+    {
+        // Arrange: a first tick creates the enemy view model
+        var game = SampleGames.Create();
+        var viewModel = new GameViewModel(game, MapLoader.Parse("S##B"), tileSize: 32);
+        game.AddEnemy(SampleEnemies.At());
+        viewModel.Update(0.1);
+
+        // Act: a long tick, the enemy reaches the base and leaves the game
+        viewModel.Update(10);
+
+        // Assert
+        Assert.Empty(viewModel.Enemies);
+    }
+
+    [Fact]
+    public void Update_NewTowerInGame_AddsItsViewModelOnce()
+    {
+        // Arrange
+        var game = SampleGames.Create();
+        var viewModel = new GameViewModel(game, MapLoader.Parse("S##B"), tileSize: 32);
+        game.AddTower(SampleTowers.At());
+
+        // Act: two ticks, the tower must not be added twice
+        viewModel.Update(0.1);
+        viewModel.Update(0.1);
+
+        // Assert
+        Assert.Single(viewModel.Towers);
+    }
+
+    [Fact]
+    public void GoldAndBaseHealth_NewGame_ReturnGameValues()
+    {
+        // Act
+        var viewModel = new GameViewModel(
+            SampleGames.Create(baseHealth: 20, startingGold: 50),
+            MapLoader.Parse("S##B"),
+            tileSize: 32
+        );
+
+        // Assert
+        Assert.Equal(50, viewModel.Gold);
+        Assert.Equal(20, viewModel.BaseHealth);
+    }
+
+    [Fact]
+    public void Update_AnyTick_NotifiesGoldAndBaseHealthChanged()
+    {
+        // Arrange
+        var viewModel = new GameViewModel(
+            SampleGames.Create(),
+            MapLoader.Parse("S##B"),
+            tileSize: 32
+        );
+        var changedProperties = new List<string?>();
+        viewModel.PropertyChanged += (_, e) => changedProperties.Add(e.PropertyName);
+
+        // Act
+        viewModel.Update(0.1);
+
+        // Assert
+        Assert.Contains(nameof(GameViewModel.Gold), changedProperties);
+        Assert.Contains(nameof(GameViewModel.BaseHealth), changedProperties);
+    }
+
+    [Fact]
+    public void Update_BaseDestroyed_ShowsGameOver()
+    {
+        // Arrange
+        var game = SampleGames.Create(baseHealth: 1);
+        var viewModel = new GameViewModel(game, MapLoader.Parse("S##B"), tileSize: 32);
+        game.AddEnemy(SampleEnemies.At());
+        var changedProperties = new List<string?>();
+        viewModel.PropertyChanged += (_, e) => changedProperties.Add(e.PropertyName);
+
+        // Act: a long tick, the enemy reaches the base and destroys it
+        viewModel.Update(10);
+
+        // Assert
+        Assert.Contains(nameof(GameViewModel.IsGameOver), changedProperties);
+        Assert.True(viewModel.IsGameOver);
+        Assert.Equal("Game over", viewModel.GameOverMessage);
+    }
+}
