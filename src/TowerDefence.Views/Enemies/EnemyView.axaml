@@ -6,10 +6,22 @@
 
     <!-- A circle centred in a tile-sized cell, with the enemy's health on it -->
     <Grid Width="48" Height="48">
-        <Ellipse Width="30" Height="30" Fill="DarkSlateGray" />
+        <Ellipse Width="30"
+            Height="30"
+            Classes.slowed="{Binding IsSlowed}" />
         <TextBlock Text="{Binding Health}"
             Foreground="White"
             HorizontalAlignment="Center"
             VerticalAlignment="Center" />
     </Grid>
+
+    <UserControl.Styles>
+        <Style Selector="Ellipse">
+            <Setter Property="Fill" Value="DarkSlateGray" />
+        </Style>
+        <!-- A slowed or frozen enemy turns light blue -->
+        <Style Selector="Ellipse.slowed">
+            <Setter Property="Fill" Value="LightSkyBlue" />
+        </Style>
+    </UserControl.Styles>
 </UserControl>

@@ -120,6 +120,7 @@ public partial class GameViewModel : ViewModelBase
         AddNewTowers();
         OnPropertyChanged(nameof(Gold));
         OnPropertyChanged(nameof(BaseHealth));
+        OnPropertyChanged(nameof(FreezeCooldownLeft));
     }
 
     // One tile view model per square, read from the map

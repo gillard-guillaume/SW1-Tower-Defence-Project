@@ -16,12 +16,16 @@ public class EnemyViewModel : ViewModelBase
     public double X => _enemy.Position.X * _tileSize;
 
     public double Y => _enemy.Position.Y * _tileSize;
+
     public int Health => _enemy.Health;
+
+    public bool IsSlowed => _enemy.IsSlowed;
 
     public void Refresh()
     {
         OnPropertyChanged(nameof(X));
         OnPropertyChanged(nameof(Y));
         OnPropertyChanged(nameof(Health));
+        OnPropertyChanged(nameof(IsSlowed));
     }
 }

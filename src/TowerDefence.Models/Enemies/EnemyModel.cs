@@ -52,6 +52,8 @@ public class EnemyModel
     public int Health => _healthPoints.Current;
     public bool IsDead => _healthPoints.IsDepleted;
 
+    public bool IsSlowed => _slowTimeLeft > 0;
+
     public Position Position { get; private set; }
     public bool HasReachedBase => _nextPointIndex >= _route.Count;
 
