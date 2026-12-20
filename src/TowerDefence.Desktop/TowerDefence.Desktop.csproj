@@ -22,4 +22,8 @@
     <ProjectReference Include="..\TowerDefence.ViewModels\TowerDefence.ViewModels.csproj" />
     <ProjectReference Include="..\TowerDefence.Models\TowerDefence.Models.csproj" />
   </ItemGroup>
+
+  <ItemGroup>
+    <None Include="..\..\assets\data\**" LinkBase="GameData" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
 </Project>

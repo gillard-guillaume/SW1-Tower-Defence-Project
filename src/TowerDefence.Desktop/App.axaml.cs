@@ -1,12 +1,20 @@
+using System;
+using System.IO;
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
+using TowerDefence.Models.Data;
+using TowerDefence.ViewModels.Game;
 using TowerDefence.Views;
 
 namespace TowerDefence;
 
 public partial class App : Application
 {
+    private const double TileSize = 48;
+    private const string FirstLevel = "Level 1";
+    private const string DefaultPlayerName = "JasonBourne";
+
     public override void Initialize()
     {
         AvaloniaXamlLoader.Load(this);
@@ -16,9 +24,27 @@ public partial class App : Application
     {
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
-            desktop.MainWindow = new MainWindowView();
+            // The window shows whatever its DataContext holds, here the game
+            desktop.MainWindow = new MainWindowView { DataContext = CreateGameViewModel() };
         }
 
         base.OnFrameworkInitializationCompleted();
+    }
+
+    // Reads the data files copied next to the app, then builds the first level
+    private static GameViewModel CreateGameViewModel()
+    {
+        string folder = Path.Combine(AppContext.BaseDirectory, "GameData");
+
+        var (map, game) = GameLoader.Load(
+            File.ReadAllText(Path.Combine(folder, "enemies.json")),
+            File.ReadAllText(Path.Combine(folder, "maps.json")),
+            File.ReadAllText(Path.Combine(folder, "waves.json")),
+            File.ReadAllText(Path.Combine(folder, "levels.json")),
+            FirstLevel,
+            DefaultPlayerName
+        );
+
+        return new GameViewModel(game, map, TileSize);
     }
 }
