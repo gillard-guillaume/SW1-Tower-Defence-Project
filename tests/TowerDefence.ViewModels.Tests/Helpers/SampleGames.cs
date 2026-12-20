@@ -7,10 +7,15 @@ public static class SampleGames
 {
     private const string UserName = "JasonBourne";
 
-    // Builds a game without waves, a healthy base and no gold
+    // Path on the first row, buildable tiles on the second
+    private const string SampleMap = """
+        S##B
+        ....
+        """;
+
     public static GameModel Create(int baseHealth = 100, int startingGold = 0) =>
         new(
-            MapLoader.Parse("S##B"),
+            MapLoader.Parse(SampleMap),
             [],
             new HomeBaseModel(baseHealth),
             new PlayerModel(UserName, startingGold)

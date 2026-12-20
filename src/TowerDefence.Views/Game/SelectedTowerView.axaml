@@ -1,0 +1,43 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:game="using:TowerDefence.ViewModels.Game"
+    xmlns:targeting="using:TowerDefence.Models.Towers.Targeting"
+    x:Class="TowerDefence.Views.Game.SelectedTowerView"
+    x:DataType="game:GameViewModel">
+
+    <!-- Shown only while a tower is selected -->
+    <StackPanel Orientation="Horizontal"
+        Spacing="8"
+        IsVisible="{Binding SelectedTower, Converter={x:Static ObjectConverters.IsNotNull}}">
+        <TextBlock Text="{Binding SelectedTower.Level, StringFormat='Tower level {0}'}"
+            VerticalAlignment="Center" />
+
+        <Button Command="{Binding UpgradeSelectedTowerCommand}">
+            <TextBlock
+                Text="{Binding SelectedTower.UpgradeCost, StringFormat='Upgrade ({0})', TargetNullValue='Max level'}" />
+        </Button>
+
+        <Button Command="{Binding SellSelectedTowerCommand}">
+            <TextBlock Text="{Binding SelectedTower.SellValue, StringFormat='Sell (+{0})'}" />
+        </Button>
+
+        <!-- One button per targeting strategy, a click changes how the selected tower picks its
+        target -->
+        <TextBlock Text="{Binding SelectedTower.TargetingStrategyName, StringFormat='Targets: {0}'}"
+            VerticalAlignment="Center" />
+        <ItemsControl ItemsSource="{Binding TargetingStrategies}">
+            <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <StackPanel Orientation="Horizontal" Spacing="4" />
+                </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="targeting:ITargetingStrategy">
+                    <Button Content="{Binding Name}"
+                        Command="{Binding $parent[ItemsControl].((game:GameViewModel)DataContext).ChangeTargetingCommand}"
+                        CommandParameter="{Binding}" />
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+    </StackPanel>
+</UserControl>

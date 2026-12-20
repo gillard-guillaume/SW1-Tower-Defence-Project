@@ -3,29 +3,32 @@
     xmlns:game="using:TowerDefence.ViewModels.Game"
     xmlns:map="using:TowerDefence.ViewModels.Map"
     xmlns:enemies="using:TowerDefence.ViewModels.Enemies"
+    xmlns:towers="using:TowerDefence.ViewModels.Towers"
+    xmlns:gameViews="using:TowerDefence.Views.Game"
     xmlns:mapViews="using:TowerDefence.Views.Map"
     xmlns:enemyViews="using:TowerDefence.Views.Enemies"
+    xmlns:towerViews="using:TowerDefence.Views.Towers"
     x:Class="TowerDefence.Views.Game.GameView"
     x:DataType="game:GameViewModel">
 
-    <!-- Info at the top, board below -->
     <StackPanel>
+        <!-- Top bar: status, shop, selected tower -->
         <StackPanel Orientation="Horizontal" Spacing="24" Margin="8">
-            <TextBlock Text="{Binding Gold, StringFormat='Gold: {0:N0}'}" />
-            <TextBlock Text="{Binding BaseHealth, StringFormat='Base: {0:N0}'}" />
+            <gameViews:StatusBarView />
+            <gameViews:ShopView />
+            <gameViews:SelectedTowerView />
         </StackPanel>
 
-        <!-- Layers drawn over each other: enemies over the map -->
+        <!-- Board: layers drawn over each other -->
         <Panel Width="{Binding BoardWidth}" Height="{Binding BoardHeight}">
 
-            <!-- Map layer -->
+            <!-- Map layer: each tile is a button that builds the selected tower kind -->
             <ItemsControl ItemsSource="{Binding Tiles}">
                 <ItemsControl.ItemsPanel>
                     <ItemsPanelTemplate>
                         <Canvas />
                     </ItemsPanelTemplate>
                 </ItemsControl.ItemsPanel>
-
                 <ItemsControl.Styles>
                     <!-- Position goes on the box wrapping each item, not on the item itself -->
                     <Style Selector="ContentPresenter" x:DataType="map:TileViewModel">
@@ -33,29 +36,56 @@
                         <Setter Property="Canvas.Top" Value="{Binding Y}" />
                     </Style>
                 </ItemsControl.Styles>
-
                 <ItemsControl.ItemTemplate>
                     <DataTemplate x:DataType="map:TileViewModel">
-                        <mapViews:TileView />
+                        <Button Padding="0"
+                            BorderThickness="0"
+                            Command="{Binding $parent[ItemsControl].((game:GameViewModel)DataContext).BuildTowerCommand}"
+                            CommandParameter="{Binding}">
+                            <mapViews:TileView />
+                        </Button>
                     </DataTemplate>
                 </ItemsControl.ItemTemplate>
             </ItemsControl>
 
-            <!-- Enemy layer -->
-            <ItemsControl ItemsSource="{Binding Enemies}">
+            <!-- Tower layer: each tower is a button that selects it -->
+            <ItemsControl ItemsSource="{Binding Towers}">
                 <ItemsControl.ItemsPanel>
                     <ItemsPanelTemplate>
                         <Canvas />
                     </ItemsPanelTemplate>
                 </ItemsControl.ItemsPanel>
+                <ItemsControl.Styles>
+                    <Style Selector="ContentPresenter" x:DataType="towers:TowerViewModel">
+                        <Setter Property="Canvas.Left" Value="{Binding X}" />
+                        <Setter Property="Canvas.Top" Value="{Binding Y}" />
+                    </Style>
+                </ItemsControl.Styles>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="towers:TowerViewModel">
+                        <Button Padding="0"
+                            BorderThickness="0"
+                            Command="{Binding $parent[ItemsControl].((game:GameViewModel)DataContext).SelectTowerCommand}"
+                            CommandParameter="{Binding}">
+                            <towerViews:TowerView />
+                        </Button>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
 
+            <!-- Enemy layer: clicks go through it to the tiles and towers -->
+            <ItemsControl ItemsSource="{Binding Enemies}" IsHitTestVisible="False">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <Canvas />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
                 <ItemsControl.Styles>
                     <Style Selector="ContentPresenter" x:DataType="enemies:EnemyViewModel">
                         <Setter Property="Canvas.Left" Value="{Binding X}" />
                         <Setter Property="Canvas.Top" Value="{Binding Y}" />
                     </Style>
                 </ItemsControl.Styles>
-
                 <ItemsControl.ItemTemplate>
                     <DataTemplate x:DataType="enemies:EnemyViewModel">
                         <enemyViews:EnemyView />

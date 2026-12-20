@@ -14,6 +14,7 @@ public partial class App : Application
     private const double TileSize = 48;
     private const string FirstLevel = "Level 1";
     private const string DefaultPlayerName = "JasonBourne";
+
     private GameTimer? _gameTimer;
 
     public override void Initialize()
@@ -52,6 +53,6 @@ public partial class App : Application
             DefaultPlayerName
         );
 
-        return new GameViewModel(game, map, TileSize);
+        return new GameViewModel(game, map, towers, TileSize);
     }
 }

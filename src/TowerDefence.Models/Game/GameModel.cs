@@ -84,13 +84,12 @@ public class GameModel
         return true;
     }
 
-    // Selling gives 50% refund on total cost
     public void SellTower(TowerModel tower)
     {
         if (!_towers.Remove(tower))
             throw new ArgumentException("The tower is not in the game", nameof(tower));
 
-        Player.EarnGold(tower.TotalCost / 2);
+        Player.EarnGold(tower.SellValue);
     }
 
     public void Update(double deltaTime)

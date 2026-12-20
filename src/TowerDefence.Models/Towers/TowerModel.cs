@@ -42,6 +42,8 @@ public class TowerModel
 
     public Position Position { get; }
 
+    public string TargetingStrategyName => _targetingStrategy.Name;
+
     private TowerLevel CurrentLevel => _towerStats.Levels[Level - 1];
     private double ReloadTime => 1 / CurrentLevel.FireRate;
 
@@ -51,6 +53,7 @@ public class TowerModel
 
     // Gold spent on the tower so far
     public int TotalCost => _towerStats.Levels.Take(Level).Sum(level => level.Cost);
+    public int SellValue => TotalCost / 2;
 
     public void Update(double deltaTime, IReadOnlyList<EnemyModel> enemies)
     {

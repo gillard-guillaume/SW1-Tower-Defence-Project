@@ -4,19 +4,21 @@ namespace TowerDefence.ViewModels.Map;
 
 public class TileViewModel : ViewModelBase
 {
-    private readonly int _x;
-    private readonly int _y;
-
     public TileViewModel(int x, int y, TileType type, double tileSize)
     {
-        _x = x;
-        _y = y;
+        Column = x;
+        Row = y;
         Type = type;
         Size = tileSize;
     }
 
-    public double X => _x * Size;
-    public double Y => _y * Size;
+    // Position in tiles, used to build a tower on this tile
+    public int Column { get; }
+    public int Row { get; }
+
+    // Position in pixels, used to draw the tile
+    public double X => Column * Size;
+    public double Y => Row * Size;
 
     public TileType Type { get; }
 
