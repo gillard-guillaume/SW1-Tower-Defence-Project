@@ -94,13 +94,7 @@
             </ItemsControl>
 
             <!-- End screen layer, shown once the game is won or lost -->
-            <Border IsVisible="{Binding IsGameEnded}" Background="#AA000000">
-                <TextBlock Text="{Binding GameEndedMessage}"
-                    FontSize="48"
-                    Foreground="White"
-                    HorizontalAlignment="Center"
-                    VerticalAlignment="Center" />
-            </Border>
+            <gameViews:EndScreenView IsVisible="{Binding IsGameEnded}" />
         </Panel>
     </StackPanel>
 </UserControl>
