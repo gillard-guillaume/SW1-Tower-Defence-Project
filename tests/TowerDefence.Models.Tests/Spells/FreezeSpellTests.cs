@@ -36,4 +36,22 @@ public class FreezeSpellTests
         spell.Update(20);
         Assert.True(spell.TryCast([]));
     }
+
+    [Fact]
+    public void TryCastFreeze_EnemyInGame_SlowsItAndStartsTheCooldown()
+    {
+        // Arrange: an enemy with speed 1
+        var game = SampleGames.Create();
+        var enemy = SampleEnemies.At(x: 0);
+        game.AddEnemy(enemy);
+
+        // Act: cast, then one second of game
+        bool cast = game.TryCastFreeze();
+        game.Update(1);
+
+        // Assert: the enemy moved a tenth of a tile, and 19 of the 20 seconds of cooldown are left
+        Assert.True(cast);
+        Assert.Equal(0.1, enemy.Position.X, precision: 5);
+        Assert.Equal(19, game.FreezeCooldownLeft, precision: 5);
+    }
 }
