@@ -57,6 +57,10 @@ public class GameModel
 
     public bool TryBuildTower(TowerStats towerStats, Position position)
     {
+        // Check if can build at location before trying to spend gold
+        if (_map.GetTileAt((int)position.X, (int)position.Y) != TileType.Buildable)
+            return false;
+
         if (!Player.TrySpendGold(towerStats.Levels[0].Cost))
             return false;
 

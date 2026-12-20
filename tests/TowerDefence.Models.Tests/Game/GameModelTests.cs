@@ -188,4 +188,19 @@ public class GameModelTests
         Assert.Single(game.Towers);
         Assert.Equal(50, game.Player.Gold);
     }
+
+    [Fact]
+    public void TryBuildTower_PathTile_BuildsNothing()
+    {
+        // Arrange: tile (1, 0) is on the path
+        var game = SampleGames.Create(startingGold: 100);
+
+        // Act
+        bool built = game.TryBuildTower(SampleTowerStats.Create(), new(1, 0));
+
+        // Assert
+        Assert.False(built);
+        Assert.Empty(game.Towers);
+        Assert.Equal(100, game.Player.Gold);
+    }
 }
