@@ -12,6 +12,8 @@ public class GameModel
     private readonly List<TowerModel> _towers = [];
     private readonly IReadOnlyList<Wave> _waves;
     private int _currentWaveIndex;
+    private const int PointsPerBaseHealth = 10; // Reward per health points at the end
+    private int _bountiesEarned;
 
     public GameModel(
         MapModel map,
@@ -37,6 +39,9 @@ public class GameModel
         HomeBase.IsDestroyed
             ? GameState.Lost
             : (AllWavesCleared ? GameState.Won : GameState.Running);
+
+    // Points from every kill, plus a bonus for a base that held well
+    public int Score => _bountiesEarned + (HomeBase.Health * PointsPerBaseHealth);
 
     // Read-only views of the lists: only GameModel can add or remove enemies and towers
     public IReadOnlyList<EnemyModel> Enemies => _enemies;
@@ -143,6 +148,7 @@ public class GameModel
         foreach (var enemy in _enemies.Where(enemy => enemy.IsDead))
         {
             Player.EarnGold(enemy.Bounty);
+            _bountiesEarned += enemy.Bounty;
         }
         _enemies.RemoveAll(enemy => enemy.IsDead);
     }

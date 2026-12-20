@@ -269,4 +269,19 @@ public class GameModelTests
         Assert.Empty(game.Towers);
         Assert.Equal(60, game.Player.Gold);
     }
+
+    [Fact]
+    public void Score_EnemyKilled_IsBountiesPlusBaseHealthBonus()
+    {
+        // Arrange: base at 20 health, a tower that kills an enemy worth 5
+        var game = SampleGames.Create(baseHealth: 20);
+        game.AddTower(SampleTowers.AtOrigin());
+        game.AddEnemy(SampleEnemies.At(x: 1, maxHealth: 1, bounty: 5));
+
+        // Act
+        game.Update(0.1);
+
+        // Assert: 5 + 20 × 10
+        Assert.Equal(205, game.Score);
+    }
 }
