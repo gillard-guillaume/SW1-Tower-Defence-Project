@@ -1,79 +1,9 @@
 <Window xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:game="using:TowerDefence.ViewModels.Game"
-    xmlns:map="using:TowerDefence.ViewModels.Map"
-    xmlns:enemies="using:TowerDefence.ViewModels.Enemies"
-    xmlns:converters="using:TowerDefence.Views.Converters"
+    xmlns:gameViews="using:TowerDefence.Views.Game"
     x:Class="TowerDefence.Views.MainWindowView"
-    x:DataType="game:GameViewModel"
     SizeToContent="WidthAndHeight"
     Title="Tower Defence">
 
-    <Window.Resources>
-        <converters:TileTypeToBrushConverter x:Key="TileTypeToBrush" />
-    </Window.Resources>
-
-    <!-- Info at the top of the window, board below -->
-    <StackPanel>
-        <TextBlock Text="{Binding Gold}" />
-
-        <!-- Layers drawn over each other: enemies over the map -->
-        <Panel Width="{Binding BoardWidth}" Height="{Binding BoardHeight}">
-
-            <!-- Map layer -->
-            <ItemsControl ItemsSource="{Binding Tiles}">
-                <ItemsControl.ItemsPanel>
-                    <ItemsPanelTemplate>
-                        <Canvas />
-                    </ItemsPanelTemplate>
-                </ItemsControl.ItemsPanel>
-
-                <ItemsControl.Styles>
-                    <!-- Canvas.Left only works on the canvas' direct children: the ContentPresenter
-                    wrapping each item -->
-                    <Style Selector="ContentPresenter" x:DataType="map:TileViewModel">
-                        <Setter Property="Canvas.Left" Value="{Binding X}" />
-                        <Setter Property="Canvas.Top" Value="{Binding Y}" />
-                    </Style>
-                </ItemsControl.Styles>
-
-                <ItemsControl.ItemTemplate>
-                    <DataTemplate x:DataType="map:TileViewModel">
-                        <Rectangle Width="{Binding Size}"
-                            Height="{Binding Size}"
-                            Fill="{Binding Type, Converter={StaticResource TileTypeToBrush}}" />
-                    </DataTemplate>
-                </ItemsControl.ItemTemplate>
-            </ItemsControl>
-
-            <!-- Enemy layer -->
-            <ItemsControl ItemsSource="{Binding Enemies}">
-                <ItemsControl.ItemsPanel>
-                    <ItemsPanelTemplate>
-                        <Canvas />
-                    </ItemsPanelTemplate>
-                </ItemsControl.ItemsPanel>
-
-                <ItemsControl.Styles>
-                    <Style Selector="ContentPresenter" x:DataType="enemies:EnemyViewModel">
-                        <Setter Property="Canvas.Left" Value="{Binding X}" />
-                        <Setter Property="Canvas.Top" Value="{Binding Y}" />
-                    </Style>
-                </ItemsControl.Styles>
-
-                <ItemsControl.ItemTemplate>
-                    <!-- A circle centred in a tile-sized cell, with the enemy's health on it -->
-                    <DataTemplate x:DataType="enemies:EnemyViewModel">
-                        <Grid Width="48" Height="48">
-                            <Ellipse Width="30" Height="30" Fill="DarkSlateGray" />
-                            <TextBlock Text="{Binding Health}"
-                                Foreground="White"
-                                HorizontalAlignment="Center"
-                                VerticalAlignment="Center" />
-                        </Grid>
-                    </DataTemplate>
-                </ItemsControl.ItemTemplate>
-            </ItemsControl>
-        </Panel>
-    </StackPanel>
+    <gameViews:GameView />
 </Window>
