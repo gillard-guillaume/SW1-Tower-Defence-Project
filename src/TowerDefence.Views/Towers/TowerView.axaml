@@ -1,11 +1,21 @@
 <UserControl xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:towers="using:TowerDefence.ViewModels.Towers"
+    xmlns:converters="using:TowerDefence.Views.Converters"
     x:Class="TowerDefence.Views.Towers.TowerView"
     x:DataType="towers:TowerViewModel">
 
-    <!-- A square smaller than its tile, so the tile colour shows around it -->
+    <UserControl.Resources>
+        <converters:TowerNameToBrushConverter x:Key="TowerNameToBrush" />
+    </UserControl.Resources>
+
+    <!-- A square coloured by tower kind, its level written on it -->
     <Grid Width="48" Height="48">
-        <Rectangle Width="32" Height="32" Fill="MidnightBlue" />
+        <Rectangle Width="32" Height="32"
+            Fill="{Binding Name, Converter={StaticResource TowerNameToBrush}}" />
+        <TextBlock Text="{Binding Level}"
+            Foreground="White"
+            HorizontalAlignment="Center"
+            VerticalAlignment="Center" />
     </Grid>
 </UserControl>

@@ -9,8 +9,11 @@
     <StackPanel Orientation="Horizontal"
         Spacing="8"
         IsVisible="{Binding SelectedTower, Converter={x:Static ObjectConverters.IsNotNull}}">
-        <TextBlock Text="{Binding SelectedTower.Level, StringFormat='Tower level {0}'}"
-            VerticalAlignment="Center" />
+        <!-- Name and level of the selected tower, e.g. "grenadier level 2" -->
+        <TextBlock VerticalAlignment="Center">
+            <Run Text="{Binding SelectedTower.Name}" />
+            <Run Text="{Binding SelectedTower.Level, StringFormat=' level {0}'}" />
+        </TextBlock>
 
         <Button Command="{Binding UpgradeSelectedTowerCommand}">
             <TextBlock
