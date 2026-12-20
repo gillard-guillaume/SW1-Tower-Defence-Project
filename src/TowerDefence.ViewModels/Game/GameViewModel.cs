@@ -33,6 +33,10 @@ public class GameViewModel : ViewModelBase
     public ObservableCollection<EnemyViewModel> Enemies { get; } = [];
     public ObservableCollection<TowerViewModel> Towers { get; } = [];
 
+    public int Gold => _game.Player.Gold;
+
+    public int BaseHealth => _game.HomeBase.Health;
+
     public void Update(double deltaTime)
     {
         _game.Update(deltaTime);

@@ -95,4 +95,19 @@ public class GameViewModelTests
         // Assert
         Assert.Single(viewModel.Towers);
     }
+
+    [Fact]
+    public void GoldAndBaseHealth_NewGame_ReturnGameValues()
+    {
+        // Act
+        var viewModel = new GameViewModel(
+            SampleGames.Create(baseHealth: 20, startingGold: 50),
+            MapLoader.Parse("S##B"),
+            tileSize: 32
+        );
+
+        // Assert
+        Assert.Equal(50, viewModel.Gold);
+        Assert.Equal(20, viewModel.BaseHealth);
+    }
 }
