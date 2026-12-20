@@ -1,0 +1,15 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:map="using:TowerDefence.ViewModels.Map"
+    xmlns:converters="using:TowerDefence.Views.Converters"
+    x:Class="TowerDefence.Views.Map.TileView"
+    x:DataType="map:TileViewModel">
+
+    <UserControl.Resources>
+        <converters:TileTypeToBrushConverter x:Key="TileTypeToBrush" />
+    </UserControl.Resources>
+
+    <Rectangle Width="{Binding Size}"
+        Height="{Binding Size}"
+        Fill="{Binding Type, Converter={StaticResource TileTypeToBrush}}" />
+</UserControl>
