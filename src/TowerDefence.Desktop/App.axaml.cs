@@ -53,6 +53,6 @@ public partial class App : Application
             DefaultPlayerName
         );
 
-        return new GameViewModel(game, map, towers, TileSize);
+        return new GameViewModel(game, map, towers, new JsonFileHighScoreStore(), TileSize);
     }
 }
